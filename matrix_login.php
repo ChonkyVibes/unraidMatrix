@@ -217,7 +217,7 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
     <meta name="robots" content="noindex, nofollow">
     <meta http-equiv="Content-Security-Policy" content="block-all-mixed-content">
     <meta name="referrer" content="same-origin">
-    <title><?=$var['NAME']?>/Login</title>
+    <title>%%SERVER_NAME%%/Login</title>
     <style>
     @font-face{font-family:clear-sans;font-weight:normal;font-style:normal; src:url('/webGui/styles/clear-sans.woff?v=20220513') format('woff')}
     @font-face{font-family:clear-sans;font-weight:bold;font-style:normal; src:url('/webGui/styles/clear-sans-bold.woff?v=20220513') format('woff')}
@@ -232,7 +232,7 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
 
     body {
         background: #000;
-        color: #00ff41;
+        color: %%ACCENT_COLOR%%;
         font-family: 'Courier New', Courier, monospace;
         margin: 0;
         padding: 0;
@@ -243,7 +243,6 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         overflow: hidden;
     }
 
-    /* ── Matrix canvas ── */
     #matrix-canvas {
         position: fixed;
         inset: 0;
@@ -252,7 +251,6 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         pointer-events: none;
     }
 
-    /* ── CRT scanlines ── */
     .scanlines {
         position: fixed;
         inset: 0;
@@ -265,17 +263,15 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         z-index: 5;
     }
 
-    /* ── CRT edge glow ── */
     .crt-glow {
         position: fixed;
         inset: 0;
-        background: radial-gradient(ellipse at center, rgba(0,255,65,0.04) 0%, rgba(0,0,0,0.5) 80%);
-        box-shadow: inset 0 0 80px rgba(0,255,65,0.1);
+        background: radial-gradient(ellipse at center, rgba(%%ACCENT_RGB%%, 0.04) 0%, rgba(0,0,0,0.5) 80%);
+        box-shadow: inset 0 0 80px rgba(%%ACCENT_RGB%%, 0.1);
         pointer-events: none;
         z-index: 6;
     }
 
-    /* ── Vignette ── */
     .vignette {
         position: fixed;
         inset: 0;
@@ -284,17 +280,16 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         z-index: 6;
     }
 
-    /* ── Login box ── */
     @keyframes borderPulse {
-        0%, 100% { box-shadow: 0 0 18px rgba(0,255,65,0.3), inset 0 0 18px rgba(0,255,65,0.02); }
-        50%       { box-shadow: 0 0 38px rgba(0,255,65,0.55), inset 0 0 28px rgba(0,255,65,0.05); }
+        0%, 100% { box-shadow: 0 0 18px rgba(%%ACCENT_RGB%%, 0.3), inset 0 0 18px rgba(%%ACCENT_RGB%%, 0.02); }
+        50%       { box-shadow: 0 0 38px rgba(%%ACCENT_RGB%%, 0.55), inset 0 0 28px rgba(%%ACCENT_RGB%%, 0.05); }
     }
 
     #login {
         position: relative;
         z-index: 10;
         background: rgba(0, 4, 0, 0.92);
-        border: 1px solid rgba(0, 255, 65, 0.6);
+        border: 1px solid rgba(%%ACCENT_RGB%%, 0.6);
         border-radius: 8px;
         width: 380px;
         display: flex;
@@ -303,41 +298,36 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         overflow: hidden;
     }
 
-    /* ── Terminal chrome header ── */
     .term-header {
         display: flex;
         align-items: center;
         gap: 0.5rem;
         padding: 0.55rem 0.9rem;
-        background: rgba(0, 255, 65, 0.06);
-        border-bottom: 1px solid rgba(0, 255, 65, 0.15);
+        background: rgba(%%ACCENT_RGB%%, 0.06);
+        border-bottom: 1px solid rgba(%%ACCENT_RGB%%, 0.15);
         user-select: none;
     }
 
-    .term-dots {
-        display: flex;
-        gap: 5px;
-    }
+    .term-dots { display: flex; gap: 5px; }
 
     .term-dot {
         width: 9px;
         height: 9px;
         border-radius: 50%;
-        border: 1px solid rgba(0, 255, 65, 0.4);
-        background: rgba(0, 255, 65, 0.15);
+        border: 1px solid rgba(%%ACCENT_RGB%%, 0.4);
+        background: rgba(%%ACCENT_RGB%%, 0.15);
     }
 
-    .term-dot:first-child { background: rgba(0, 255, 65, 0.5); border-color: rgba(0,255,65,0.7); }
+    .term-dot:first-child { background: rgba(%%ACCENT_RGB%%, 0.5); border-color: rgba(%%ACCENT_RGB%%, 0.7); }
 
     .term-title {
         margin-left: auto;
         font-size: 0.6rem;
         letter-spacing: 0.18em;
-        color: rgba(0, 255, 65, 0.35);
+        color: rgba(%%ACCENT_RGB%%, 0.35);
         text-transform: uppercase;
     }
 
-    /* ── Login body ── */
     .login-body {
         padding: 1.75rem 1.75rem 1.5rem;
         display: flex;
@@ -350,15 +340,15 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         font-size: 1.65rem;
         font-weight: bold;
         text-align: center;
-        color: #00ff41;
-        text-shadow: 0 0 8px #00ff41, 0 0 20px #00ff41, 0 0 40px #007a1f;
+        color: %%ACCENT_COLOR%%;
+        text-shadow: 0 0 8px %%ACCENT_COLOR%%, 0 0 20px %%ACCENT_COLOR%%, 0 0 40px rgba(%%ACCENT_RGB%%, 0.5);
         margin: 0 0 0.2rem;
         letter-spacing: 0.06em;
     }
 
     .subtitle {
         font-size: 0.68rem;
-        color: rgba(0, 255, 65, 0.4);
+        color: rgba(%%ACCENT_RGB%%, 0.4);
         letter-spacing: 0.22em;
         text-transform: uppercase;
         margin-bottom: 1.6rem;
@@ -369,7 +359,7 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         display: inline-block;
         width: 7px;
         height: 0.75em;
-        background: rgba(0, 255, 65, 0.6);
+        background: rgba(%%ACCENT_RGB%%, 0.6);
         margin-left: 1px;
         vertical-align: middle;
         animation: blink 1s step-end infinite;
@@ -380,13 +370,12 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         50%       { opacity: 0; }
     }
 
-    /* ── Form ── */
     .form { width: 100%; display: flex; flex-direction: column; }
 
     .field-label {
         font-size: 0.6rem;
         letter-spacing: 0.2em;
-        color: rgba(0, 255, 65, 0.4);
+        color: rgba(%%ACCENT_RGB%%, 0.4);
         text-transform: uppercase;
         margin-bottom: 0.35rem;
     }
@@ -395,7 +384,7 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         display: flex;
         align-items: center;
         background: rgba(0, 12, 0, 0.8);
-        border: 1px solid rgba(0, 255, 65, 0.25);
+        border: 1px solid rgba(%%ACCENT_RGB%%, 0.25);
         border-radius: 4px;
         padding: 0 0.75rem;
         margin-bottom: 1rem;
@@ -403,12 +392,12 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
     }
 
     .input-row:focus-within {
-        border-color: rgba(0, 255, 65, 0.8);
-        box-shadow: 0 0 12px rgba(0, 255, 65, 0.2);
+        border-color: rgba(%%ACCENT_RGB%%, 0.8);
+        box-shadow: 0 0 12px rgba(%%ACCENT_RGB%%, 0.2);
     }
 
     .input-prompt {
-        color: rgba(0, 255, 65, 0.5);
+        color: rgba(%%ACCENT_RGB%%, 0.5);
         font-size: 0.9rem;
         padding-right: 0.5rem;
         user-select: none;
@@ -420,23 +409,22 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         background: transparent;
         border: none;
         outline: none;
-        color: #00ff41;
+        color: %%ACCENT_COLOR%%;
         font-family: 'Courier New', monospace;
         font-size: 0.92rem;
         padding: 0.6rem 0;
-        caret-color: #00ff41;
+        caret-color: %%ACCENT_COLOR%%;
     }
 
-    .input-row input::placeholder { color: rgba(0, 255, 65, 0.2); }
+    .input-row input::placeholder { color: rgba(%%ACCENT_RGB%%, 0.2); }
 
-    /* ── Button ── */
     .btn-wrap { width: 100%; margin-top: 0.5rem; }
 
     .button, .button--small {
         width: 100%;
         background: transparent;
-        color: #00ff41;
-        border: 1px solid rgba(0, 255, 65, 0.6);
+        color: %%ACCENT_COLOR%%;
+        border: 1px solid rgba(%%ACCENT_RGB%%, 0.6);
         border-radius: 4px;
         padding: 0.7rem 1rem;
         font-size: 0.78rem;
@@ -457,23 +445,20 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         content: '';
         position: absolute;
         inset: 0;
-        background: linear-gradient(90deg, transparent, rgba(0,255,65,0.08), transparent);
+        background: linear-gradient(90deg, transparent, rgba(%%ACCENT_RGB%%, 0.08), transparent);
         transform: translateX(-100%);
         transition: transform 0.4s ease;
     }
 
-    .button:hover::before, .button--small:hover::before {
-        transform: translateX(100%);
-    }
+    .button:hover::before, .button--small:hover::before { transform: translateX(100%); }
 
     .button:hover, .button--small:hover {
-        background: rgba(0, 255, 65, 0.12);
-        border-color: #00ff41;
-        box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
-        color: #00ff41;
+        background: rgba(%%ACCENT_RGB%%, 0.12);
+        border-color: %%ACCENT_COLOR%%;
+        box-shadow: 0 0 20px rgba(%%ACCENT_RGB%%, 0.3);
+        color: %%ACCENT_COLOR%%;
     }
 
-    /* ── Error ── */
     .error {
         color: #ff4444;
         font-size: 0.78rem;
@@ -487,16 +472,15 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         letter-spacing: 0.04em;
     }
 
-    /* ── Status bar ── */
     .status-bar {
         display: flex;
         align-items: center;
         gap: 0.5rem;
         margin-top: 1.25rem;
         padding-top: 0.85rem;
-        border-top: 1px solid rgba(0, 255, 65, 0.1);
+        border-top: 1px solid rgba(%%ACCENT_RGB%%, 0.1);
         font-size: 0.58rem;
-        color: rgba(0, 255, 65, 0.28);
+        color: rgba(%%ACCENT_RGB%%, 0.28);
         letter-spacing: 0.1em;
         text-transform: uppercase;
         width: 100%;
@@ -506,28 +490,27 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         width: 5px;
         height: 5px;
         border-radius: 50%;
-        background: #00ff41;
+        background: %%ACCENT_COLOR%%;
         flex-shrink: 0;
         animation: ledBlink 2.5s ease-in-out infinite;
     }
 
     @keyframes ledBlink {
-        0%, 85%, 100% { opacity: 1; box-shadow: 0 0 4px #00ff41; }
+        0%, 85%, 100% { opacity: 1; box-shadow: 0 0 4px %%ACCENT_COLOR%%; }
         90%            { opacity: 0.2; box-shadow: none; }
     }
 
-    /* ── Recovery link ── */
     .recovery {
         display: block;
         text-align: center;
         margin-top: 0.9rem;
         font-size: 0.65rem;
-        color: rgba(0, 255, 65, 0.28);
+        color: rgba(%%ACCENT_RGB%%, 0.28);
         text-decoration: none;
         letter-spacing: 0.06em;
         transition: color 0.2s;
     }
-    .recovery:hover { color: rgba(0, 255, 65, 0.7); }
+    .recovery:hover { color: rgba(%%ACCENT_RGB%%, 0.7); }
 
     .hidden { display: none; }
 
@@ -561,7 +544,6 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
 
     <section id="login">
 
-        <!-- Terminal chrome bar -->
         <div class="term-header">
             <div class="term-dots">
                 <div class="term-dot"></div>
@@ -572,7 +554,7 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         </div>
 
         <div class="login-body">
-            <h1><?=htmlspecialchars($var['NAME'])?></h1>
+            <h1>%%SERVER_NAME%%</h1>
             <div class="subtitle" id="subtitle"><span class="subtitle-cursor"></span></div>
 
             <div class="form">
@@ -633,7 +615,6 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
                     </div>
                 <? } ?>
 
-                <!-- Status bar -->
                 <div class="status-bar">
                     <div class="status-led"></div>
                     <span>Encrypted connection established</span>
@@ -666,7 +647,6 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
 
     <script>
     (function () {
-        // ── Matrix rain ──────────────────────────────────────────────────────
         const canvas = document.getElementById('matrix-canvas');
         const ctx    = canvas.getContext('2d');
 
@@ -698,17 +678,15 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
                 const head = drops[i];
                 const headY = head * fontSize;
 
-                // Bright white head character
                 if (headY >= 0 && headY <= canvas.height) {
-                    ctx.fillStyle = '#eefff0';
+                    ctx.fillStyle = '#ffffff';
                     ctx.fillText(randChar(), x, headY);
                 }
 
-                // Two medium-green chars just behind the head
                 for (let t = 1; t <= 2; t++) {
                     const ty = (head - t) * fontSize;
                     if (ty >= 0 && ty <= canvas.height) {
-                        ctx.fillStyle = `rgba(0,255,65,${0.6 - t * 0.18})`;
+                        ctx.fillStyle = `rgba(%%ACCENT_RGB%%, ${0.6 - t * 0.18})`;
                         ctx.fillText(randChar(), x, ty);
                     }
                 }
@@ -724,9 +702,8 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         draw();
         window.addEventListener('resize', init);
 
-        // ── Typewriter subtitle ───────────────────────────────────────────────
         const subtitleEl = document.getElementById('subtitle');
-        const subtitleText = 'Access Terminal';
+        const subtitleText = '%%SUBTITLE_TEXT%%';
         let charIndex = 0;
 
         function typeWriter() {
