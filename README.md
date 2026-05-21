@@ -24,13 +24,8 @@ Pick a theme, set your branding, run the script — done.
 
 ---
 
-## Quick start
 
-### 1. Download the install script
-
-Save [`matrix_login_install.sh`](./matrix_login_install.sh) to your Unraid server — the `/boot/` drive is a good spot so it survives reboots.
-
-### 2. Edit the branding config
+### Edit the branding config
 
 Open the script and fill in the block at the top — this is the **only part you need to touch**:
 
@@ -59,11 +54,6 @@ GLOW_COLOR="#ff00ff"              # Secondary glitch/glow colour
 
 > Theme-specific variables (nebula colours, lightning colour, glow colour) are ignored when you're not using that theme — no need to delete them.
 
-### 3. Run the script
-
-```bash
-bash /boot/matrix_login_install.sh
-```
 
 The script will:
 1. Back up your original login file to `.login_backup.php` (only on first run)
@@ -157,17 +147,6 @@ INSTALL=true
 INSTALL=false
 ```
 
-```bash
-bash /boot/matrix_login_install.sh
-```
-
-This restores from the backup taken on first install. The backup lives at:
-```
-/usr/local/emhttp/webGui/include/.login_backup.php
-```
-
----
-
 ## Running on array start
 
 The login file lives on Unraid's RAM disk and resets every reboot, so the script needs to run each time the array starts. The easiest way to do this is with the **User Scripts** plugin.
@@ -176,9 +155,9 @@ The login file lives on Unraid's RAM disk and resets every reboot, so the script
 
 1. Install the **User Scripts** plugin from the Unraid Community Apps store if you don't have it already
 2. Go to **Settings → User Scripts**
-3. Click **Add New Script** and give it a name (e.g. `Matrix Login Theme`)
+3. Click **Add New Script** and give it a name (e.g. `Login Theme`)
 4. Click the ⚙️ gear icon next to your new script and select **Edit Script**
-5. Paste the full contents of `matrix_login_install.sh` into the editor — make sure to set your branding variables at the top first
+5. Paste the full contents of `install.sh` into the editor — make sure to set your branding variables at the top first
 6. Click **Save**
 7. In the schedule dropdown next to the script, select **At Startup of Array**
 8. Click **Apply**
@@ -186,27 +165,6 @@ The login file lives on Unraid's RAM disk and resets every reboot, so the script
 The theme will now install itself automatically every time your array starts.
 
 > The script is safe to run on every boot — it detects an existing backup and skips the backup step, so your original login file is always preserved.
-
----
-
-## Adding your own theme
-
-1. Create a new file named `yourtheme_login.php` following the same placeholder system:
-
-| Placeholder | Replaced with |
-|-------------|---------------|
-| `%%SERVER_NAME%%` | Your custom server name |
-| `%%SUBTITLE_TEXT%%` | Typewriter subtitle text |
-| `%%ACCENT_COLOR%%` | Main accent hex (e.g. `#00ff41`) |
-| `%%ACCENT_RGB%%` | Main accent as `R,G,B` (e.g. `0,255,65`) |
-| `%%NEBULA_RGB%%` | Nebula colour as `R,G,B` |
-| `%%NEBULA2_RGB%%` | Second nebula colour as `R,G,B` |
-| `%%LIGHTNING_RGB%%` | Lightning colour as `R,G,B` |
-| `%%GLOW_COLOR%%` | Glow hex colour |
-| `%%GLOW_RGB%%` | Glow colour as `R,G,B` |
-
-2. Push the file to this repo
-3. Set `THEME="yourtheme"` in the install script
 
 ---
 
@@ -218,7 +176,7 @@ unraidMatrix/
 ├── space_login.php           # Deep space theme
 ├── storm_login.php           # Thunderstorm theme
 ├── cyber_login.php           # Cyberpunk hex grid theme
-├── matrix_login_install.sh   # Install / restore script
+├── install.sh   # Install / restore script
 └── README.md
 ```
 
