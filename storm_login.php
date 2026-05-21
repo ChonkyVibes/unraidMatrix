@@ -592,57 +592,7 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         function resize() {
             W = skyCanvas.width  = rainCanvas.width  = window.innerWidth;
             H = skyCanvas.height = rainCanvas.height = window.innerHeight;
-            initClouds();
             initRain();
-        }
-
-        // ── Storm clouds ─────────────────────────────────────────────────────
-        const CLOUD_COLOR   = 'rgba(%%ACCENT_RGB%%, ';
-        const clouds = [];
-
-        function makeCloud(x, y, scale) {
-            return { x, y, scale, speed: 0.12 + Math.random() * 0.18, alpha: 0.55 + Math.random() * 0.35 };
-        }
-
-        function initClouds() {
-            clouds.length = 0;
-            for (let i = 0; i < 7; i++) {
-                clouds.push(makeCloud(
-                    Math.random() * W * 1.4 - W * 0.2,
-                    Math.random() * H * 0.45,
-                    0.6 + Math.random() * 1.2
-                ));
-            }
-        }
-
-        function drawCloud(ctx, x, y, scale, alpha) {
-            ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.translate(x, y);
-            ctx.scale(scale, scale);
-
-            // multi-puff cloud shape
-            const puffs = [
-                [0,   0,  60],
-                [-55, 18, 45],
-                [55,  18, 45],
-                [-28, -10, 38],
-                [28,  -10, 38],
-                [-80, 28, 32],
-                [80,  28, 32],
-            ];
-            ctx.beginPath();
-            for (const [px, py, pr] of puffs) {
-                ctx.moveTo(px + pr, py);
-                ctx.arc(px, py, pr, 0, Math.PI * 2);
-            }
-            const grad = ctx.createRadialGradient(0, -5, 5, 0, 10, 90);
-            grad.addColorStop(0, `rgba(%%ACCENT_RGB%%, ${alpha * 0.55})`);
-            grad.addColorStop(0.5, `rgba(%%ACCENT_RGB%%, ${alpha * 0.28})`);
-            grad.addColorStop(1,   `rgba(%%ACCENT_RGB%%, 0)`);
-            ctx.fillStyle = grad;
-            ctx.fill();
-            ctx.restore();
         }
 
         // ── Rain drops ───────────────────────────────────────────────────────
@@ -763,13 +713,6 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
             skyGrad.addColorStop(1,   '#0d1520');
             skyCtx.fillStyle = skyGrad;
             skyCtx.fillRect(0, 0, W, H);
-
-            // Move and draw clouds
-            for (const c of clouds) {
-                c.x += c.speed;
-                if (c.x - 150 * c.scale > W) c.x = -150 * c.scale;
-                drawCloud(skyCtx, c.x, c.y, c.scale, c.alpha);
-            }
 
             // Lightning
             if (strikeActive) {
