@@ -170,14 +170,22 @@ This restores from the backup taken on first install. The backup lives at:
 
 ## Running on array start
 
-To apply the theme automatically whenever your array starts, add the script as a **User Script** (via the User Scripts plugin) set to run on array start, or add it to your `go` file:
+The login file lives on Unraid's RAM disk and resets every reboot, so the script needs to run each time the array starts. The easiest way to do this is with the **User Scripts** plugin.
 
-```bash
-# /boot/config/go
-bash /boot/matrix_login_install.sh
-```
+### Setup with User Scripts
 
-> The script is safe to run on every boot — it detects if a backup already exists and skips the backup step.
+1. Install the **User Scripts** plugin from the Unraid Community Apps store if you don't have it already
+2. Go to **Settings → User Scripts**
+3. Click **Add New Script** and give it a name (e.g. `Matrix Login Theme`)
+4. Click the ⚙️ gear icon next to your new script and select **Edit Script**
+5. Paste the full contents of `matrix_login_install.sh` into the editor — make sure to set your branding variables at the top first
+6. Click **Save**
+7. In the schedule dropdown next to the script, select **At Startup of Array**
+8. Click **Apply**
+
+The theme will now install itself automatically every time your array starts.
+
+> The script is safe to run on every boot — it detects an existing backup and skips the backup step, so your original login file is always preserved.
 
 ---
 
