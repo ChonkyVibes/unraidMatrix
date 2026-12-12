@@ -1,0 +1,111 @@
+Menu="Utilities"
+Title="Matrix Login"
+Icon="terminal"
+Tag="terminal"
+---
+<?php
+require_once "/usr/local/emhttp/plugins/unraid.matrix/include/render.php";
+$um = um_config();
+$umStatus = um_status();
+$umLast = um_last();
+$umHost = htmlspecialchars(um_server_name());
+$umStates = [
+  'themed'  => "<span class='green-text'><i class='fa fa-check'></i> ".htmlspecialchars(UM_THEMES[$umStatus['theme'] ?? ''] ?? ($umStatus['theme'] ?? ''))." theme is live</span>",
+  'stock'   => "<span><i class='fa fa-circle-o'></i> Stock Unraid login page</span>",
+  'legacy'  => "<span class='orange-text'><i class='fa fa-exclamation-triangle'></i> Themed by the old install.sh User Script. Delete that script, then press Apply here.</span>",
+  'missing' => "<span class='red-text'><i class='fa fa-times'></i> Can't find Unraid's login page</span>",
+];
+?>
+<style>
+.um-color input[type=color]{width:46px;height:28px;padding:0;border:none;background:none;vertical-align:middle;cursor:pointer}
+.um-color code{margin-left:8px}
+</style>
+
+<form markdown="1" name="matrix_login" method="POST" action="/update.php" target="progressFrame">
+<input type="hidden" name="#file" value="unraid.matrix/unraid.matrix.cfg">
+<input type="hidden" name="#command" value="/plugins/unraid.matrix/scripts/apply.php">
+<input type="hidden" name="#arg[1]" value="apply">
+
+_(Status)_:
+: <?=$umStates[$umStatus['state']]?>
+<?if ($umLast && $umLast['state'] === 'error'):?>
+  <br><span class="red-text"><i class="fa fa-exclamation-circle"></i> <?=htmlspecialchars($umLast['msg'])?> (<?=htmlspecialchars($umLast['when'])?>)</span>
+<?endif;?>
+
+_(Themed login page)_:
+: <select name="ENABLED">
+  <?=mk_option($um['ENABLED'], 'yes', _('On'))?>
+  <?=mk_option($um['ENABLED'], 'no', _('Off (stock Unraid login)'))?>
+  </select>
+
+> Re-applied automatically at every boot. Turning it off puts Unraid's own login page back.
+
+_(Theme)_:
+: <select name="THEME" onchange="umThemeFields()">
+  <?foreach (UM_THEMES as $key => $label):?>
+  <?=mk_option($um['THEME'], $key, $label)?>
+  <?endforeach;?>
+  </select>
+
+_(Server name)_:
+: <input type="text" name="SERVER_NAME" maxlength="40" pattern='[^"\\]*' value="<?=htmlspecialchars($um['SERVER_NAME'])?>" placeholder="<?=$umHost?>">
+
+> The big title on the login screen. Leave it empty to use this server's name.
+
+_(Subtitle)_:
+: <input type="text" name="SUBTITLE" maxlength="80" pattern='[^"\\]*' value="<?=htmlspecialchars($um['SUBTITLE'])?>">
+
+> Typed out under the name, typewriter style.
+
+_(Accent colour)_:
+: <span class="um-color"><input type="color" name="ACCENT_COLOR" value="<?=$um['ACCENT_COLOR']?>" oninput="umHex(this)"><code><?=$um['ACCENT_COLOR']?></code></span>
+
+<div markdown="1" class="um-opt" data-theme="space">
+_(Nebula colour)_:
+: <span class="um-color"><input type="color" name="NEBULA_COLOR" value="<?=$um['NEBULA_COLOR']?>" oninput="umHex(this)"><code><?=$um['NEBULA_COLOR']?></code></span>
+
+_(Second nebula colour)_:
+: <span class="um-color"><input type="color" name="NEBULA2_COLOR" value="<?=$um['NEBULA2_COLOR']?>" oninput="umHex(this)"><code><?=$um['NEBULA2_COLOR']?></code></span>
+</div>
+
+<div markdown="1" class="um-opt" data-theme="storm">
+_(Lightning colour)_:
+: <span class="um-color"><input type="color" name="LIGHTNING_COLOR" value="<?=$um['LIGHTNING_COLOR']?>" oninput="umHex(this)"><code><?=$um['LIGHTNING_COLOR']?></code></span>
+</div>
+
+<div markdown="1" class="um-opt" data-theme="cyber">
+_(Glitch glow colour)_:
+: <span class="um-color"><input type="color" name="GLOW_COLOR" value="<?=$um['GLOW_COLOR']?>" oninput="umHex(this)"><code><?=$um['GLOW_COLOR']?></code></span>
+</div>
+
+&nbsp;
+: <span class="inline-block">
+  <input type="submit" value="_(Apply)_">
+  <input type="button" value="_(Preview)_" onclick="umPreview()">
+  <input type="button" value="_(Restore stock login)_" onclick="umRestore()">
+  <input type="button" value="_(Done)_" onclick="done()">
+  </span>
+
+> **Preview** opens the theme in a new tab with the values above, without saving anything.
+> **Restore stock login** switches the theme off and puts Unraid's own login page back.
+</form>
+
+<script>
+function umThemeFields() {
+  var theme = document.matrix_login.THEME.value;
+  $('.um-opt').each(function(){ $(this).toggle($(this).data('theme') === theme); });
+}
+function umHex(input) { $(input).next('code').text(input.value); }
+function umPreview() {
+  var f = document.matrix_login, q = {};
+  ['THEME','SERVER_NAME','SUBTITLE','ACCENT_COLOR','NEBULA_COLOR','NEBULA2_COLOR','LIGHTNING_COLOR','GLOW_COLOR']
+    .forEach(function(k){ q[k] = f[k].value; });
+  window.open('/plugins/unraid.matrix/preview.php?' + $.param(q), '_blank');
+}
+function umRestore() {
+  var f = document.matrix_login;
+  f.ENABLED.value = 'no';
+  f.submit();
+}
+$(umThemeFields);
+</script>

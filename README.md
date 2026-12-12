@@ -3,7 +3,7 @@
 # 🖥️ Unraid Custom Login Themes
 
 **Drop-in animated login screen replacements for your Unraid server.**
-Pick a theme, set your branding, run the script — done.
+Install the plugin, pick a theme in Settings, done.
 
 [![Themes](https://img.shields.io/badge/themes-4_available-blueviolet?style=flat-square)](#themes)
 [![Unraid](https://img.shields.io/badge/Unraid-6.x_%2F_7.x-orange?style=flat-square)](https://unraid.net)
@@ -22,7 +22,37 @@ Pick a theme, set your branding, run the script — done.
 | `storm` | Dark thunderstorm | Driving rain, branching lightning bolts, screen flash |
 | `cyber` | Cyberpunk hex grid | Animated hex grid, glitch name effect, live clock |
 
+![The four themes](docs/themes.png)
+
 ---
+
+## Install the plugin (recommended)
+
+1. In Unraid go to **Plugins → Install Plugin**
+2. Paste this URL and press **Install**:
+   ```
+   https://raw.githubusercontent.com/ChonkyVibes/unraidMatrix/main/unraid.matrix.plg
+   ```
+3. Open **Settings → Utilities → Matrix Login**
+
+On first install it switches on the Matrix theme straight away, using your server's name. From the settings page you can:
+
+- switch the themed login on or off
+- pick a theme and set the name, subtitle and colours (only the colours the chosen theme uses are shown)
+- **Preview** the theme in a new tab before saving
+- **Restore stock login** in one click
+
+It re-applies itself at every boot, so you don't need a User Script. Uninstalling the plugin puts Unraid's own login page back.
+
+**How it stays safe across Unraid updates:** the plugin keeps the login logic (sessions, password checks, lockouts) from the Unraid version you're running, and only swaps in the theme's page design. So login fixes in Unraid updates keep working with a theme on. Each boot it keeps a fresh copy of the stock page to restore from, checks the result before installing it, and leaves the login page alone if anything looks off.
+
+**Moving from the script?** Delete the User Script first (or set it to not run), then install the plugin. The plugin spots a page themed by the old script and replaces it cleanly.
+
+---
+
+## Script install (the old way)
+
+Still works, if you'd rather not use the plugin.
 
 
 ### Edit the branding config
@@ -176,9 +206,15 @@ unraidMatrix/
 ├── space_login.php           # Deep space theme
 ├── storm_login.php           # Thunderstorm theme
 ├── cyber_login.php           # Cyberpunk hex grid theme
-├── install.sh                # Install / restore script
+├── install.sh                # Script install / restore (the old way)
+├── unraid.matrix.plg         # Plugin installer
+├── src/                      # Plugin files (settings page, apply script, preview)
+├── archive/                  # Built plugin packages
+├── build.sh                  # Builds a package and updates the .plg
 └── README.md
 ```
+
+To release a plugin update: run `./build.sh` (version defaults to today's date), add a `###<version>` entry to `<CHANGES>` in the .plg, and commit `archive/` and the .plg. Unraid picks up the update from the .plg on `main`.
 
 ---
 

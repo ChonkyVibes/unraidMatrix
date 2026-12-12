@@ -1,0 +1,72 @@
+<?xml version='1.0' standalone='yes'?>
+<!DOCTYPE PLUGIN [
+<!ENTITY name      "unraid.matrix">
+<!ENTITY author    "ChonkyVibes">
+<!ENTITY version   "2026.12.13">
+<!ENTITY md5       "4cda1eefce7af5146974d058333776d5">
+<!ENTITY launch    "Settings/MatrixLogin">
+<!ENTITY gitURL    "https://raw.githubusercontent.com/ChonkyVibes/unraidMatrix/main">
+<!ENTITY pluginURL "&gitURL;/unraid.matrix.plg">
+<!ENTITY package   "&name;-&version;-noarch-1">
+<!ENTITY cfgdir    "/boot/config/plugins/&name;">
+<!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
+]>
+
+<PLUGIN name="&name;"
+        author="&author;"
+        version="&version;"
+        launch="&launch;"
+        pluginURL="&pluginURL;"
+        support="https://github.com/ChonkyVibes/unraidMatrix/issues"
+        icon="terminal"
+        min="6.10.0">
+
+<CHANGES>
+###2026.12.13
+- First plugin release: themed login pages (Matrix, Deep space, Thunderstorm, Cyberpunk) with a settings page under Settings > Matrix Login
+- Keeps Unraid's own login logic and only swaps the page design, so login security fixes in Unraid updates still apply
+- Live preview, one-click restore, re-applied automatically at every boot (no User Script needed)
+</CHANGES>
+
+<!-- Clear out older packages from the flash drive. -->
+<FILE Run="/bin/bash">
+<INLINE>
+for f in &cfgdir;/&name;-*.txz; do
+  if [ -e "$f" ] ; then
+    if [ "$f" != "&cfgdir;/&package;.txz" ] ; then rm -f "$f" ; fi
+  fi
+done
+</INLINE>
+</FILE>
+
+<FILE Name="&cfgdir;/&package;.txz" Run="upgradepkg --install-new">
+<URL>&gitURL;/archive/&package;.txz</URL>
+<MD5>&md5;</MD5>
+</FILE>
+
+<!-- Apply the saved settings (runs at every boot, since Unraid reinstalls plugins on boot). -->
+<FILE Run="/bin/bash">
+<INLINE>
+chmod 755 &plugdir;/scripts/apply.php
+php &plugdir;/scripts/apply.php boot
+echo ""
+echo "----------------------------------------------------"
+echo " Matrix Login &version; installed"
+echo " Settings: Settings > Utilities > Matrix Login"
+echo "----------------------------------------------------"
+echo ""
+</INLINE>
+</FILE>
+
+<FILE Run="/bin/bash" Method="remove">
+<INLINE>
+php &plugdir;/scripts/apply.php restore
+removepkg &package;
+rm -rf &plugdir;
+rm -rf &cfgdir;
+rm -f /usr/local/emhttp/webGui/include/.login.unraid-matrix-stock.php /tmp/&name;.last
+echo "Matrix Login removed, stock Unraid login page restored."
+</INLINE>
+</FILE>
+
+</PLUGIN>
