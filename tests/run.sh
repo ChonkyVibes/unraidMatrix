@@ -15,7 +15,8 @@ if [ "${1:-}" != "--no-ui" ]; then
   export UM_ROOT=$WORK/ui UM_PORT=${UM_PORT:-8899}
   bash "$TESTS/setup-root.sh" --serve
   python3 "$TESTS/test_ui.py" ${UM_SHOTS:+--shots "$UM_SHOTS"} || FAILS=$((FAILS+1))
-  if grep -E "PHP (Warning|Fatal|Parse|Notice|Deprecated)" "$UM_ROOT/php-server.log"; then
+  # (PHP start-up noise like "in Unknown on line 0" is the runner's own config, not ours)
+  if grep -E "PHP (Warning|Fatal|Parse|Notice|Deprecated)" "$UM_ROOT/php-server.log" | grep -v "in Unknown on line 0"; then
     echo "FAIL PHP warnings while serving pages (above)"; FAILS=$((FAILS+1))
   else
     echo "PASS no PHP warnings while serving pages"

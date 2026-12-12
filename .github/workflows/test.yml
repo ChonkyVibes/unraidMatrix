@@ -21,6 +21,7 @@ jobs:
         with:
           php-version: "8.3"
           extensions: mbstring
+          coverage: none
           ini-values: short_open_tag=On
 
       - uses: actions/setup-python@v5
