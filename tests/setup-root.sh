@@ -23,7 +23,7 @@ cp "$TESTS/harness/update.php" "$W/update.php"
 if [ "${1:-}" = "--serve" ]; then
   pkill -f "php.*-S 127.0.0.1:$UM_PORT" 2>/dev/null || true
   sleep 0.3
-  (cd "$W" && UM_ROOT="$UM_ROOT" UM_TESTS="$TESTS" nohup php -d short_open_tag=On -d display_errors=1 -d error_reporting=E_ALL \
+  (cd "$W" && UM_ROOT="$UM_ROOT" UM_TESTS="$TESTS" nohup php -d short_open_tag=On -d auto_prepend_file="$TESTS/harness/csrf.php" -d display_errors=1 -d error_reporting=E_ALL \
       -S "127.0.0.1:$UM_PORT" > "$UM_ROOT/php-server.log" 2>&1 &)
   for _ in $(seq 1 30); do curl -s -o /dev/null "http://127.0.0.1:$UM_PORT/harness/settings.php" && break; sleep 0.2; done
 fi

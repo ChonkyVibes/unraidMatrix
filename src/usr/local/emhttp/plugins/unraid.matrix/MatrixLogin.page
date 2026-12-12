@@ -208,18 +208,28 @@ function umUpload(kind, input) {
   data.append('csrf_token', csrf_token);
   data.append('kind', kind);
   data.append('image', input.files[0]);
-  $.ajax({url: '/plugins/unraid.matrix/upload.php', type: 'POST', data: data, processData: false, contentType: false, dataType: 'json'})
-    .done(function(r){
-      if (!r.ok) { swal({title: 'Upload failed', text: r.error, type: 'error'}); return; }
+  // fetch(), not $.ajax: Unraid's global $.ajaxPrefilter appends the CSRF token to every
+  // jQuery POST as text, which turns a FormData upload into a useless string.
+  fetch('/plugins/unraid.matrix/upload.php', {method: 'POST', body: data, credentials: 'same-origin'})
+    .then(function(r){
+      return r.text().then(function(t){ var j = null; try { j = JSON.parse(t); } catch (e) {} return {status: r.status, json: j, text: t}; });
+    })
+    .then(function(res){
+      if (!res.json || !res.json.ok) {
+        var why = (res.json && res.json.error) ||
+          ('Unraid answered with status ' + res.status + (res.text.trim() ? ': ' + res.text.trim().slice(0, 200) : ' and no message (often a CSRF check: reload the page and try again)'));
+        swal({title: 'Upload failed', text: why, type: 'error'});
+        return;
+      }
       $('#um-thumb-' + kind).removeClass('empty').css('background-image', "url('/plugins/unraid.matrix/image.php?kind=" + kind + "&t=" + Date.now() + "')");
       $('#um-remove-' + kind).prop('disabled', false);
       umRefreshPreview();
     })
-    .fail(function(x){ swal({title: 'Upload failed', text: (x.responseJSON && x.responseJSON.error) || x.statusText, type: 'error'}); })
-    .always(function(){ input.value = ''; });
+    .catch(function(e){ swal({title: 'Upload failed', text: e.message, type: 'error'}); })
+    .then(function(){ input.value = ''; });
 }
 function umRemove(kind) {
-  $.post('/plugins/unraid.matrix/upload.php', {csrf_token: csrf_token, kind: kind, action: 'remove'}, function(){
+  $.post('/plugins/unraid.matrix/upload.php', {kind: kind, action: 'remove'}, function(){
     $('#um-thumb-' + kind).addClass('empty').css('background-image', '');
     $('#um-remove-' + kind).prop('disabled', true);
     umRefreshPreview();

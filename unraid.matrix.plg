@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "unraid.matrix">
 <!ENTITY author    "ChonkyVibes">
-<!ENTITY version   "2026.12.13a">
-<!ENTITY md5       "9af7a405b79842629e7b821b3e50769c">
+<!ENTITY version   "2026.12.13b">
+<!ENTITY md5       "caf0736762765b61dd9933b96ca61deb">
 <!ENTITY launch    "Settings/MatrixLogin">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/ChonkyVibes/unraidMatrix/main">
 <!ENTITY pluginURL "&gitURL;/unraid.matrix.plg">
@@ -22,6 +22,10 @@
         min="6.10.0">
 
 <CHANGES>
+###2026.12.13b
+- Fix logo / background uploads failing with "parsererror": Unraid's page script was mangling the upload
+- Clearer message if Unraid ever rejects an upload
+
 ###2026.12.13a
 - 3 new themes: Amber CRT, Synthwave, Minimal
 - Random theme: a new one each boot, or each visit

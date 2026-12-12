@@ -120,6 +120,7 @@ with sync_playwright() as p:
     page.goto(f"{URL}/harness/settings.php")
     page.wait_for_timeout(800)
     check("settings: status shows the live theme", "Synthwave theme is live" in page.inner_text("body"))
+    check("settings: logo present before remove", os.path.exists(f"{CFGDIR}/logo.png"))
     page.click("#um-remove-logo")
     page.wait_for_timeout(600)
     check("settings: remove logo", not os.path.exists(f"{CFGDIR}/logo.png"))
