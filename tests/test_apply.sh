@@ -18,7 +18,7 @@ cfg() { printf '%s\n' "$@" > "$CFG"; }
 # contains FILE NEEDLE: exact substring check (no regex, no shell-quoting games)
 contains() { php -r 'exit(strpos(file_get_contents($argv[1]), $argv[2]) !== false ? 0 : 1);' "$1" "$2"; }
 stock_logic() { php -r 'require $argv[1]; echo um_split(file_get_contents($argv[2]))[0];' "$P/include/render.php" "$1"; }
-legacy_page() { sed 's/%%[A-Z0-9_]*%%/x/g' "$REPO/${1}_login.php"; }  # a page themed by the old install.sh
+legacy_page() { sed 's/%%[A-Z0-9_]*%%/x/g' "$REPO/src/usr/local/emhttp/plugins/unraid.matrix/themes/${1}_login.php"; }  # a page themed by the old install.sh script
 
 echo "--- fresh boot with defaults"
 $A boot >/dev/null

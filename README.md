@@ -1,12 +1,13 @@
 <div align="center">
 
-# 🖥️ Unraid Custom Login Themes
+# 🖥️ Matrix Login: animated login themes for Unraid
 
-**Drop-in animated login screen replacements for your Unraid server.**
+**Swap Unraid's login screen for an animated theme.**
 Install the plugin, pick a theme in Settings, done.
 
 [![Themes](https://img.shields.io/badge/themes-7_available-blueviolet?style=flat-square)](#themes)
-[![Unraid](https://img.shields.io/badge/Unraid-6.x_%2F_7.x-orange?style=flat-square)](https://unraid.net)
+[![Unraid](https://img.shields.io/badge/Unraid-6.10%2B_%2F_7.x-orange?style=flat-square)](https://unraid.net)
+[![Tests](https://github.com/ChonkyVibes/unraidMatrix/actions/workflows/test.yml/badge.svg)](https://github.com/ChonkyVibes/unraidMatrix/actions/workflows/test.yml)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
 </div>
@@ -29,7 +30,7 @@ Install the plugin, pick a theme in Settings, done.
 
 ---
 
-## Install the plugin (recommended)
+## Install
 
 1. In Unraid go to **Plugins → Install Plugin**
 2. Paste this URL and press **Install**:
@@ -38,7 +39,9 @@ Install the plugin, pick a theme in Settings, done.
    ```
 3. Open **Settings → Utilities → Matrix Login**
 
-On first install it switches on the Matrix theme straight away, using your server's name. From the settings page you can:
+On first install it switches on the Matrix theme straight away, using your server's name. It re-applies itself at every boot, and uninstalling the plugin puts Unraid's own login page back.
+
+## Settings
 
 - switch the themed login on or off
 - pick a theme (it loads that theme's own colours), or **Random**: a new theme each boot, or each visit
@@ -49,84 +52,36 @@ On first install it switches on the Matrix theme straight away, using your serve
 - watch a **live preview** right on the settings page as you change things, or open it full size
 - **Restore stock login** in one click
 
-It re-applies itself at every boot, so you don't need a User Script. Uninstalling the plugin puts Unraid's own login page back.
+## How it stays safe across Unraid updates
 
-**How it stays safe across Unraid updates:** the plugin keeps the login logic (sessions, password checks, lockouts) from the Unraid version you're running, and only swaps in the theme's page design. So login fixes in Unraid updates keep working with a theme on. Each boot it keeps a fresh copy of the stock page to restore from, checks the result before installing it, and leaves the login page alone if anything looks off.
+The plugin keeps the login logic (sessions, password checks, lockouts) from the Unraid version you're running and only swaps in the theme's page design, so login fixes in Unraid updates keep working with a theme on.
 
-**Moving from the script?** Delete the User Script first (or set it to not run), then install the plugin. The plugin spots a page themed by the old script and replaces it cleanly.
+Each boot it keeps a fresh copy of the stock login page to restore from, checks the themed page with `php -l` before installing it, and leaves the login page alone if anything looks off (an error shows on the settings page).
 
----
-
-## Script install (the old way)
-
-Still works, if you'd rather not use the plugin.
-
-
-### Edit the branding config
-
-Open the script and fill in the block at the top — this is the **only part you need to touch**:
+Locked out anyway? Over SSH:
 
 ```bash
-# ╔══════════════════════════════════════════════════════════╗
-# ║              MATRIX LOGIN — BRANDING CONFIG              ║
-# ║         Edit these variables before running              ║
-# ╚══════════════════════════════════════════════════════════╝
-
-THEME="matrix"                    # Options: matrix, space, storm, cyber
-
-CUSTOM_SERVER_NAME="MyServer"     # Name shown on the login screen
-CUSTOM_SUBTITLE="Access Terminal" # Typewriter text beneath the name
-CUSTOM_ACCENT_COLOR="#00ff41"     # Main accent hex colour
-
-# Space theme only
-NEBULA_COLOR="#7b2fff"            # Primary nebula glow colour
-NEBULA2_COLOR="#ff2f7b"           # Secondary nebula glow colour
-
-# Storm theme only
-LIGHTNING_COLOR="#c8e8ff"         # Lightning bolt colour
-
-# Cyber theme only
-GLOW_COLOR="#ff00ff"              # Secondary glitch/glow colour
+php /usr/local/emhttp/plugins/unraid.matrix/scripts/apply.php restore
 ```
-
-> Theme-specific variables (nebula colours, lightning colour, glow colour) are ignored when you're not using that theme — no need to delete them.
-
-
-The script will:
-1. Back up your original login file to `.login_backup.php` (only on first run)
-2. Clone this repo to a temp directory
-3. Patch your branding into the theme file
-4. Install it to the correct Unraid path
-5. Clean up the temp directory
 
 ---
 
 ## Theme details
 
+Default colours are what **Reset colours** puts back.
+
 ### `matrix` — The original
 
-```bash
-THEME="matrix"
-CUSTOM_ACCENT_COLOR="#00ff41"     # Classic Matrix green
-CUSTOM_SUBTITLE="Access Terminal"
-```
+Default colour: accent `#00ff41` (classic Matrix green)
 
 - Falling katakana/ASCII rain with bright white head characters
 - CRT scanline overlay and edge vignette
 - Pulsing border on the login panel
 - Terminal chrome header with dot indicators
 
----
-
 ### `space` — Deep space
 
-```bash
-THEME="space"
-CUSTOM_ACCENT_COLOR="#a78bfa"     # Soft purple
-NEBULA_COLOR="#7b2fff"            # Primary nebula (purple)
-NEBULA2_COLOR="#ff2f7b"           # Secondary nebula (pink)
-CUSTOM_SUBTITLE="Deep Space Access"
-```
+Default colours: accent `#a78bfa` (soft purple), nebula `#7b2fff` and `#ff2f7b`
 
 - Animated star field with twinkling and colour tints
 - Random shooting stars streaking across the screen
@@ -134,16 +89,9 @@ CUSTOM_SUBTITLE="Deep Space Access"
 - Login panel gently floats up and down
 - Orbiting planet icon above the server name
 
----
-
 ### `storm` — Thunderstorm
 
-```bash
-THEME="storm"
-CUSTOM_ACCENT_COLOR="#7ab8d4"     # Rain blue-grey
-LIGHTNING_COLOR="#c8e8ff"         # Icy white-blue lightning
-CUSTOM_SUBTITLE="Storm Protocol Active"
-```
+Default colours: accent `#7ab8d4` (rain blue-grey), lightning `#c8e8ff`
 
 - 280 angled rain streaks with wind drift and bottom splash ripples
 - Random branching lightning bolts striking every few seconds
@@ -151,16 +99,9 @@ CUSTOM_SUBTITLE="Storm Protocol Active"
 - Full screen flash overlay during lightning
 - Storm cloud + lightning bolt icon in the header
 
----
-
 ### `cyber` — Cyberpunk
 
-```bash
-THEME="cyber"
-CUSTOM_ACCENT_COLOR="#c724ff"     # Electric purple
-GLOW_COLOR="#ff00aa"              # Hot pink glitch
-CUSTOM_SUBTITLE="Neural Link Established"
-```
+Default colours: accent `#c724ff` (electric purple), glitch glow `#ff00aa`
 
 - Animated hexagon grid covering the full background, pulsing and glowing
 - Glitch effect on the server name — chromatic aberration slices
@@ -173,11 +114,7 @@ CUSTOM_SUBTITLE="Neural Link Established"
 
 ### `amber` — Amber CRT
 
-```bash
-THEME="amber"
-CUSTOM_ACCENT_COLOR="#ffb000"     # Amber phosphor
-CUSTOM_SUBTITLE="Access Terminal"
-```
+Default colour: accent `#ffb000` (amber phosphor)
 
 - A fake server log types itself out behind the login box: mounts, disk temps, mover runs, container starts
 - Phosphor glow on every character, scanlines and an occasional screen flicker
@@ -186,12 +123,7 @@ CUSTOM_SUBTITLE="Access Terminal"
 
 ### `synthwave` — Synthwave
 
-```bash
-THEME="synthwave"
-CUSTOM_ACCENT_COLOR="#ff3cac"     # Hot pink sun and border
-GRID_COLOR="#29d3ff"              # Cyan grid floor
-CUSTOM_SUBTITLE="Access Terminal"
-```
+Default colours: accent `#ff3cac` (hot pink), grid `#29d3ff` (cyan)
 
 - Big striped sunset sun glowing around a see-through glass login box
 - Two layers of mountains with neon edges
@@ -200,11 +132,7 @@ CUSTOM_SUBTITLE="Access Terminal"
 
 ### `minimal` — Minimal
 
-```bash
-THEME="minimal"
-CUSTOM_ACCENT_COLOR="#6ea8fe"     # Soft blue
-CUSTOM_SUBTITLE="Access Terminal"
-```
+Default colour: accent `#6ea8fe` (soft blue)
 
 - Soft colour glows drifting very slowly behind a frosted-glass login box
 - Clean type, rounded inputs, solid accent button
@@ -212,75 +140,39 @@ CUSTOM_SUBTITLE="Access Terminal"
 
 ---
 
-## Restoring the original login page
-
-Set `INSTALL=false` at the top of the script and run it again:
-
-```bash
-# In install.sh, change:
-INSTALL=true
-# to:
-INSTALL=false
-```
-
-## Running on array start
-
-The login file lives on Unraid's RAM disk and resets every reboot, so the script needs to run each time the array starts. The easiest way to do this is with the **User Scripts** plugin.
-
-### Setup with User Scripts
-
-1. Install the **User Scripts** plugin from the Unraid Community Apps store if you don't have it already
-2. Go to **Settings → User Scripts**
-3. Click **Add New Script** and give it a name (e.g. `Login Theme`)
-4. Click the ⚙️ gear icon next to your new script and select **Edit Script**
-5. Paste the full contents of `install.sh` into the editor — make sure to set your branding variables at the top first
-6. Click **Save**
-7. In the schedule dropdown next to the script, select **At Startup of Array**
-8. Click **Apply**
-
-The theme will now install itself automatically every time your array starts.
-
-> The script is safe to run on every boot — it detects an existing backup and skips the backup step, so your original login file is always preserved.
-
----
-
-## File structure
+## Development
 
 ```
 unraidMatrix/
-├── matrix_login.php          # Matrix rain theme
-├── space_login.php           # Deep space theme
-├── storm_login.php           # Thunderstorm theme
-├── cyber_login.php           # Cyberpunk hex grid theme
-├── amber_login.php           # Amber CRT theme
-├── synthwave_login.php       # Synthwave theme
-├── minimal_login.php         # Minimal theme
-├── install.sh                # Script install / restore (the old way)
-├── unraid.matrix.plg         # Plugin installer
-├── src/                      # Plugin files (settings page, apply script, preview)
+├── unraid.matrix.plg         # Plugin installer Unraid reads
+├── src/usr/local/emhttp/plugins/unraid.matrix/
+│   ├── MatrixLogin.page      # Settings page
+│   ├── include/render.php    # Builds the themed page, keeps Unraid's login logic
+│   ├── scripts/apply.php     # Apply / restore (runs at boot and on Apply)
+│   ├── preview.php           # Live preview
+│   ├── upload.php, image.php # Logo / background uploads
+│   └── themes/*_login.php    # The seven themes
 ├── archive/                  # Built plugin packages
 ├── build.sh                  # Builds a package and updates the .plg
-├── tests/                    # Test suite (apply/restore scenarios + browser tests)
-└── README.md
+├── plugins/, ca_profile.xml  # Community Apps listing
+├── tests/                    # Test suite
+└── docs/                     # Screenshots
 ```
 
-To release a plugin update: run `./build.sh` (version defaults to today's date), add a `###<version>` entry to `<CHANGES>` in the .plg, and commit `archive/` and the .plg. Unraid picks up the update from the .plg on `main`.
+**Releasing an update:** run `./build.sh` (version defaults to today's date; add a letter for a second release that day, e.g. `./build.sh 2026.12.13b`), add a `###<version>` entry to `<CHANGES>` in the .plg, and commit `archive/` and the .plg. Unraid picks up the update from the .plg on `main`.
 
-### Tests
+**Adding a theme:** drop a `<name>_login.php` into `themes/` (copy an existing one: the login form and the PHP bits in it must stay), then add it to `UM_THEMES` and `UM_PALETTES` in `render.php`. Placeholders like `%%ACCENT_COLOR%%`, `%%ACCENT_RGB%%`, `%%SERVER_NAME%%` and `%%SUBTITLE_TEXT%%` are filled in from the settings.
 
-`bash tests/run.sh` runs everything: the apply/restore scenarios against Unraid's current stock login page (fetched from [unraid/webgui](https://github.com/unraid/webgui)), and browser tests of every theme and the settings page. It needs `php`, and `python3` with `playwright` for the browser part (`--no-ui` skips it).
-
-GitHub Actions runs the suite on every push, checks the package in `archive/` matches the source and the `.plg`, and runs weekly against Unraid's latest login page to give early warning of Unraid changes.
+**Tests:** `bash tests/run.sh` runs everything: the apply/restore scenarios against Unraid's current stock login page (fetched from [unraid/webgui](https://github.com/unraid/webgui)), and browser tests of every theme and the settings page. It needs `php`, and `python3` with `playwright` for the browser part (`--no-ui` skips it). GitHub Actions runs the suite on every push, checks the package in `archive/` matches the source and the `.plg`, and runs weekly against Unraid's latest login page to give early warning of Unraid changes.
 
 ---
 
 ## Notes
 
-- Tested on Unraid 6.12 and 7.x
-- The login file is replaced at `/usr/local/emhttp/webGui/include/.login.php`
-- Unraid stores this on the RAM disk — it resets on reboot, which is why running the script on array start is recommended
-- Custom names accept any UTF-8 characters. With the script, avoid single quotes in the name as they can interfere with `sed` (the plugin has no such limit, apart from `"` and `\\`)
-- Accent colours must be full 6-digit hex (`#rrggbb`) — shorthand like `#0f4` is not supported
+- Needs Unraid 6.10 or newer
+- The themed page replaces `/usr/local/emhttp/webGui/include/.login.php`, which lives in RAM: the plugin re-applies it at every boot
+- Server name, subtitle and banner accept any UTF-8 text except `"` and `\`
+- Colours are full 6-digit hex (`#rrggbb`)
 
 ---
 

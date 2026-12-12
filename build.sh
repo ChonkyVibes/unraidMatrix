@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds archive/unraid.matrix-<version>-noarch-1.txz from src/ + the theme files,
+# Builds archive/unraid.matrix-<version>-noarch-1.txz from src/,
 # and writes the version and MD5 into unraid.matrix.plg.
 #
 #   ./build.sh               # version = today's date, e.g. 2026.12.13
@@ -16,9 +16,8 @@ PKG=archive/$NAME-$VERSION-noarch-1.txz
 
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
-mkdir -p "$STAGE/$PLUGDIR/themes"
+mkdir -p "$STAGE/$PLUGDIR"
 cp -r "src/$PLUGDIR/." "$STAGE/$PLUGDIR/"
-cp ./*_login.php "$STAGE/$PLUGDIR/themes/"
 find "$STAGE/$PLUGDIR" -type d -exec chmod 755 {} +
 find "$STAGE/$PLUGDIR" -type f -exec chmod 644 {} +
 chmod 755 "$STAGE/$PLUGDIR/scripts/"*

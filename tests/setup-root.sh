@@ -1,6 +1,5 @@
 #!/bin/bash
-# Builds a fake Unraid filesystem at $UM_ROOT with the plugin installed (from src/ + the
-# theme files), Unraid's stock login page, a settings-page harness and a cut-down
+# Builds a fake Unraid filesystem at $UM_ROOT with the plugin installed (from src/), Unraid's stock login page, a settings-page harness and a cut-down
 # update.php. With --serve, also starts PHP's web server on 127.0.0.1:$UM_PORT.
 set -euo pipefail
 TESTS=$(cd "$(dirname "$0")" && pwd)
@@ -11,10 +10,9 @@ UM_PORT=${UM_PORT:-8899}
 rm -rf "$UM_ROOT"
 P=$UM_ROOT/usr/local/emhttp/plugins/unraid.matrix
 W=$UM_ROOT/usr/local/emhttp
-mkdir -p "$P/themes" "$W/webGui/include" "$W/harness" "$UM_ROOT/boot/config/plugins/unraid.matrix" \
+mkdir -p "$P" "$W/webGui/include" "$W/harness" "$UM_ROOT/boot/config/plugins/unraid.matrix" \
          "$UM_ROOT/var/local/emhttp" "$UM_ROOT/tmp"
 cp -r "$REPO/src/usr/local/emhttp/plugins/unraid.matrix/." "$P/"
-cp "$REPO"/*_login.php "$P/themes/"
 cp "$TESTS/.unraid/.login.php" "$W/webGui/include/.login.php"
 printf 'NAME="Tower"\nmdColor="green-on"\n' > "$UM_ROOT/var/local/emhttp/var.ini"
 mkdir -p "$W/webGui/javascript"

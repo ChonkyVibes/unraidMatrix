@@ -44,13 +44,12 @@ jobs:
           echo "$m  $f" | md5sum -c - || { echo "::error::MD5 in the .plg doesn't match $f: run ./build.sh"; exit 1; }
           grep -q "^###$v" unraid.matrix.plg || { echo "::error::No ###$v entry in <CHANGES>"; exit 1; }
 
-      - name: Package is up to date with src/ and the themes
+      - name: Package is up to date with src/
         run: |
           v=$(grep -oP '<!ENTITY version\s+"\K[^"]+' unraid.matrix.plg)
-          mkdir -p /tmp/pkg /tmp/want/themes
+          mkdir -p /tmp/pkg /tmp/want
           tar -xJf archive/unraid.matrix-$v-noarch-1.txz -C /tmp/pkg
           cp -r src/usr/local/emhttp/plugins/unraid.matrix/. /tmp/want/
-          cp ./*_login.php /tmp/want/themes/
           diff -r /tmp/want /tmp/pkg/usr/local/emhttp/plugins/unraid.matrix \
             || { echo "::error::The package in archive/ is out of date: run ./build.sh and commit"; exit 1; }
 
