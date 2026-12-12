@@ -5,7 +5,7 @@
 # ║         Edit these variables before running              ║
 # ╚══════════════════════════════════════════════════════════╝
 
-THEME="matrix"                          # Options: matrix, space, storm, cyber
+THEME="matrix"                          # Options: matrix, space, storm, cyber, amber, synthwave, minimal
 INSTALL=true  # Set to false to restore your original login page
 
 CUSTOM_SERVER_NAME="chonkyvibes"        # Name shown on the login screen
@@ -21,6 +21,9 @@ LIGHTNING_COLOR="#c8e8ff"              # Lightning/bolt colour
 
 # Cyber theme — secondary glow colour (ignored for other themes)
 GLOW_COLOR="#ff00ff"                   # Secondary glow/glitch colour (default: magenta)
+
+# Synthwave theme — neon grid colour (ignored for other themes)
+GRID_COLOR="#29d3ff"                   # Grid/horizon colour (default: cyan)
 
 # ══════════════════════════════════════════════════════════════
 #  Leave everything below this line alone
@@ -84,6 +87,7 @@ if [ "$INSTALL" = true ]; then
     NEBULA2_RGB=$(hex_to_rgb "$NEBULA2_COLOR")
     LIGHTNING_RGB=$(hex_to_rgb "$LIGHTNING_COLOR")
     GLOW_RGB=$(hex_to_rgb "$GLOW_COLOR")
+    GRID_RGB=$(hex_to_rgb "$GRID_COLOR")
 
     sed -i "s|%%SERVER_NAME%%|$(esc "$CUSTOM_SERVER_NAME")|g"       "$PATCHED_FILE"
     sed -i "s|%%SUBTITLE_TEXT%%|$(esc "$CUSTOM_SUBTITLE")|g"        "$PATCHED_FILE"
@@ -94,6 +98,8 @@ if [ "$INSTALL" = true ]; then
     sed -i "s|%%LIGHTNING_RGB%%|$(esc "$LIGHTNING_RGB")|g"          "$PATCHED_FILE"
     sed -i "s|%%GLOW_COLOR%%|$(esc "$GLOW_COLOR")|g"                "$PATCHED_FILE"
     sed -i "s|%%GLOW_RGB%%|$(esc "$GLOW_RGB")|g"                    "$PATCHED_FILE"
+    sed -i "s|%%GRID_COLOR%%|$(esc "$GRID_COLOR")|g"                "$PATCHED_FILE"
+    sed -i "s|%%GRID_RGB%%|$(esc "$GRID_RGB")|g"                    "$PATCHED_FILE"
 
     # Step 4: Install
     echo "Installing '$THEME' theme..."
@@ -114,6 +120,7 @@ if [ "$INSTALL" = true ]; then
     [ "$THEME" = "space" ]     && echo "  Nebula 2 : $NEBULA2_COLOR   rgb($NEBULA2_RGB)"
     [ "$THEME" = "storm" ]     && echo "  Lightning: $LIGHTNING_COLOR   rgb($LIGHTNING_RGB)"
     [ "$THEME" = "cyber" ]     && echo "  Glow     : $GLOW_COLOR   rgb($GLOW_RGB)"
+    [ "$THEME" = "synthwave" ] && echo "  Grid     : $GRID_COLOR   rgb($GRID_RGB)"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 else

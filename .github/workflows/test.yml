@@ -1,0 +1,72 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, against Unraid's latest login page: early warning if an Unraid update changes it.
+    - cron: "17 20 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring
+          ini-values: short_open_tag=On
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install browser
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y libxml2-utils
+
+      - name: .plg is valid and points at a package that exists
+        run: |
+          xmllint --noout --noent unraid.matrix.plg plugins/*.xml ca_profile.xml
+          v=$(grep -oP '<!ENTITY version\s+"\K[^"]+' unraid.matrix.plg)
+          m=$(grep -oP '<!ENTITY md5\s+"\K[^"]+' unraid.matrix.plg)
+          f=archive/unraid.matrix-$v-noarch-1.txz
+          test -f "$f" || { echo "::error::$f is missing: run ./build.sh and commit archive/"; exit 1; }
+          echo "$m  $f" | md5sum -c - || { echo "::error::MD5 in the .plg doesn't match $f: run ./build.sh"; exit 1; }
+          grep -q "^###$v" unraid.matrix.plg || { echo "::error::No ###$v entry in <CHANGES>"; exit 1; }
+
+      - name: Package is up to date with src/ and the themes
+        run: |
+          v=$(grep -oP '<!ENTITY version\s+"\K[^"]+' unraid.matrix.plg)
+          mkdir -p /tmp/pkg /tmp/want/themes
+          tar -xJf archive/unraid.matrix-$v-noarch-1.txz -C /tmp/pkg
+          cp -r src/usr/local/emhttp/plugins/unraid.matrix/. /tmp/want/
+          cp ./*_login.php /tmp/want/themes/
+          diff -r /tmp/want /tmp/pkg/usr/local/emhttp/plugins/unraid.matrix \
+            || { echo "::error::The package in archive/ is out of date: run ./build.sh and commit"; exit 1; }
+
+      - name: build.sh works
+        run: |
+          cp -r . /tmp/buildcheck
+          cd /tmp/buildcheck && ./build.sh 9999.99.99
+
+      - name: Test suite
+        run: |
+          mkdir -p /tmp/shots
+          UM_SHOTS=/tmp/shots bash tests/run.sh
+
+      - name: Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: /tmp/shots
+          if-no-files-found: ignore

@@ -5,7 +5,7 @@
 **Drop-in animated login screen replacements for your Unraid server.**
 Install the plugin, pick a theme in Settings, done.
 
-[![Themes](https://img.shields.io/badge/themes-4_available-blueviolet?style=flat-square)](#themes)
+[![Themes](https://img.shields.io/badge/themes-7_available-blueviolet?style=flat-square)](#themes)
 [![Unraid](https://img.shields.io/badge/Unraid-6.x_%2F_7.x-orange?style=flat-square)](https://unraid.net)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
@@ -21,8 +21,11 @@ Install the plugin, pick a theme in Settings, done.
 | `space` | Deep space observatory | Twinkling stars, shooting stars, nebula glow |
 | `storm` | Dark thunderstorm | Driving rain, branching lightning bolts, screen flash |
 | `cyber` | Cyberpunk hex grid | Animated hex grid, glitch name effect, live clock |
+| `amber` | Old amber phosphor terminal | Server log typing out behind the box, scanlines, screen flicker |
+| `synthwave` | Retro outrun sunset | Striped neon sun, mountains, grid floor rolling towards you |
+| `minimal` | Clean and quiet | Soft colour glows drifting slowly, frosted-glass login box |
 
-![The four themes](docs/themes.png)
+![All seven themes](docs/themes.png)
 
 ---
 
@@ -38,8 +41,12 @@ Install the plugin, pick a theme in Settings, done.
 On first install it switches on the Matrix theme straight away, using your server's name. From the settings page you can:
 
 - switch the themed login on or off
-- pick a theme and set the name, subtitle and colours (only the colours the chosen theme uses are shown)
-- **Preview** the theme in a new tab before saving
+- pick a theme (it loads that theme's own colours), or **Random**: a new theme each boot, or each visit
+- set the name, subtitle and colours (only the colours the chosen theme uses are shown), with **Reset colours**
+- add an optional **login banner** line under the form (e.g. "Authorised access only")
+- upload a **logo** (shown above the name) and a **background image** (laid over the animation, with a strength slider)
+- set **motion**: full, reduced (gentler animation, lighter on old tablets and phones), or automatic (reduced on devices set to reduce motion)
+- watch a **live preview** right on the settings page as you change things, or open it full size
 - **Restore stock login** in one click
 
 It re-applies itself at every boot, so you don't need a User Script. Uninstalling the plugin puts Unraid's own login page back.
@@ -164,6 +171,45 @@ CUSTOM_SUBTITLE="Neural Link Established"
 - Corner bracket chrome on the login panel
 - Inputs labelled `ID://` and `KY://`
 
+### `amber` — Amber CRT
+
+```bash
+THEME="amber"
+CUSTOM_ACCENT_COLOR="#ffb000"     # Amber phosphor
+CUSTOM_SUBTITLE="Access Terminal"
+```
+
+- A fake server log types itself out behind the login box: mounts, disk temps, mover runs, container starts
+- Phosphor glow on every character, scanlines and an occasional screen flicker
+- Rounded-corner CRT vignette
+- Inverted amber header bar, `$` prompts, inputs that glow when focused
+
+### `synthwave` — Synthwave
+
+```bash
+THEME="synthwave"
+CUSTOM_ACCENT_COLOR="#ff3cac"     # Hot pink sun and border
+GRID_COLOR="#29d3ff"              # Cyan grid floor
+CUSTOM_SUBTITLE="Access Terminal"
+```
+
+- Big striped sunset sun glowing around a see-through glass login box
+- Two layers of mountains with neon edges
+- Perspective neon grid floor rolling towards you, under a twinkling starfield
+- Chrome-gradient italic server name, pink-to-cyan login button
+
+### `minimal` — Minimal
+
+```bash
+THEME="minimal"
+CUSTOM_ACCENT_COLOR="#6ea8fe"     # Soft blue
+CUSTOM_SUBTITLE="Access Terminal"
+```
+
+- Soft colour glows drifting very slowly behind a frosted-glass login box
+- Clean type, rounded inputs, solid accent button
+- The calmest of the lot: good for a work-ish server
+
 ---
 
 ## Restoring the original login page
@@ -206,15 +252,25 @@ unraidMatrix/
 ├── space_login.php           # Deep space theme
 ├── storm_login.php           # Thunderstorm theme
 ├── cyber_login.php           # Cyberpunk hex grid theme
+├── amber_login.php           # Amber CRT theme
+├── synthwave_login.php       # Synthwave theme
+├── minimal_login.php         # Minimal theme
 ├── install.sh                # Script install / restore (the old way)
 ├── unraid.matrix.plg         # Plugin installer
 ├── src/                      # Plugin files (settings page, apply script, preview)
 ├── archive/                  # Built plugin packages
 ├── build.sh                  # Builds a package and updates the .plg
+├── tests/                    # Test suite (apply/restore scenarios + browser tests)
 └── README.md
 ```
 
 To release a plugin update: run `./build.sh` (version defaults to today's date), add a `###<version>` entry to `<CHANGES>` in the .plg, and commit `archive/` and the .plg. Unraid picks up the update from the .plg on `main`.
+
+### Tests
+
+`bash tests/run.sh` runs everything: the apply/restore scenarios against Unraid's current stock login page (fetched from [unraid/webgui](https://github.com/unraid/webgui)), and browser tests of every theme and the settings page. It needs `php`, and `python3` with `playwright` for the browser part (`--no-ui` skips it).
+
+GitHub Actions runs the suite on every push, checks the package in `archive/` matches the source and the `.plg`, and runs weekly against Unraid's latest login page to give early warning of Unraid changes.
 
 ---
 
@@ -223,7 +279,7 @@ To release a plugin update: run `./build.sh` (version defaults to today's date),
 - Tested on Unraid 6.12 and 7.x
 - The login file is replaced at `/usr/local/emhttp/webGui/include/.login.php`
 - Unraid stores this on the RAM disk — it resets on reboot, which is why running the script on array start is recommended
-- Custom names accept any UTF-8 characters; avoid single quotes in the name as they can interfere with `sed`
+- Custom names accept any UTF-8 characters. With the script, avoid single quotes in the name as they can interfere with `sed` (the plugin has no such limit, apart from `"` and `\\`)
 - Accent colours must be full 6-digit hex (`#rrggbb`) — shorthand like `#0f4` is not supported
 
 ---
