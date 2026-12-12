@@ -141,7 +141,7 @@ CUSTOM_SUBTITLE="Neural Link Established"
 Set `INSTALL=false` at the top of the script and run it again:
 
 ```bash
-# In matrix_login_install.sh, change:
+# In install.sh, change:
 INSTALL=true
 # to:
 INSTALL=false
@@ -176,7 +176,7 @@ unraidMatrix/
 ├── space_login.php           # Deep space theme
 ├── storm_login.php           # Thunderstorm theme
 ├── cyber_login.php           # Cyberpunk hex grid theme
-├── install.sh   # Install / restore script
+├── install.sh                # Install / restore script
 └── README.md
 ```
 

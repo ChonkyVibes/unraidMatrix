@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ╔══════════════════════════════════════════════════════════╗
-# ║              sytle LOGIN — BRANDING CONFIG              ║
+# ║              MATRIX LOGIN — BRANDING CONFIG              ║
 # ║         Edit these variables before running              ║
 # ╚══════════════════════════════════════════════════════════╝
 
@@ -26,7 +26,7 @@ GLOW_COLOR="#ff00ff"                   # Secondary glow/glitch colour (default: 
 #  Leave everything below this line alone
 # ══════════════════════════════════════════════════════════════
 
-GIT_REPO_URL="https://github.com/Scout-lander/unraidMatrix/"
+GIT_REPO_URL="https://github.com/ChonkyVibes/unraidMatrix/"
 LOGIN_FILE_PATH="/usr/local/emhttp/webGui/include/.login.php"
 BACKUP_FILE_PATH="/usr/local/emhttp/webGui/include/.login_backup.php"
 TEMP_DIR="/tmp/matrix_login"
