@@ -4,7 +4,7 @@ works end to end (theme colours, reset, random, live preview, uploads, Apply, Re
 Needs: tests/setup-root.sh --serve already running (UM_ROOT, UM_PORT), and playwright.
 Run:   python3 tests/test_ui.py [--shots DIR]
 """
-import json, os, subprocess, sys, tempfile
+import json, os, struct, subprocess, sys, tempfile, zlib
 from urllib.parse import urlencode
 from playwright.sync_api import sync_playwright
 
@@ -29,6 +29,21 @@ def page_errors(page):
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
     return errs
+
+
+def big_png(path, w=3200, h=2000):
+    """A large plain PNG, made without any imaging library."""
+    row = b"\x00" + bytes([30, 90, 160]) * w
+    raw = zlib.compress(row * h, 9)
+    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", raw) + chunk(b"IEND", b""))
+
+
+def png_size(path):
+    with open(path, "rb") as f:
+        head = f.read(24)
+    return struct.unpack(">II", head[16:24])
 
 
 def fps(page):
@@ -95,17 +110,28 @@ with sync_playwright() as p:
     check("settings: live preview updates (banner escaped)",
           frame.locator(".um-banner").inner_text() == "Authorised access only <b>x</b>")
 
-    big = os.path.join(tempfile.mkdtemp(), "big.png")
-    with open(big, "wb") as f:
-        f.write(open(f"{TESTS}/fixtures/logo.png", "rb").read() + os.urandom(600 * 1024))
-    page.set_input_files("#um-file-logo", big)
+    tmp = tempfile.mkdtemp()
+    notimg = os.path.join(tmp, "notes.png")
+    with open(notimg, "w") as f:
+        f.write("not really an image")
+    page.set_input_files("#um-file-logo", notimg)
     page.wait_for_timeout(800)
-    check("settings: oversized logo refused", (page.evaluate("window.lastSwal && window.lastSwal.text") or "").startswith("Too big"))
+    check("settings: non-image refused with a clear message", "isn't an image" in (page.evaluate("window.lastSwal && window.lastSwal.text") or ""))
+    page.evaluate("window.lastSwal = null")
     page.set_input_files("#um-file-logo", f"{TESTS}/fixtures/logo.png")
     page.wait_for_timeout(800)
     page.set_input_files("#um-file-background", f"{TESTS}/fixtures/logo.png")
     page.wait_for_timeout(1800)
-    check("settings: uploads stored", os.path.exists(f"{CFGDIR}/logo.png") and os.path.exists(f"{CFGDIR}/background.png"))
+    check("settings: uploads stored", os.path.exists(f"{CFGDIR}/logo.png") and os.path.exists(f"{CFGDIR}/background.jpg"))
+    check("settings: no upload errors", not page.evaluate("window.lastSwal"))
+    big = os.path.join(tmp, "huge.png")
+    big_png(big)
+    page.set_input_files("#um-file-logo", big)
+    page.wait_for_timeout(2500)
+    lw, lh = png_size(f"{CFGDIR}/logo.png")
+    check(f"settings: huge logo shrunk to fit ({lw}x{lh})", lw <= 600 and lh <= 300)
+    page.set_input_files("#um-file-logo", f"{TESTS}/fixtures/logo.png")
+    page.wait_for_timeout(1200)
     check("settings: thumbnail shown", "image.php?kind=logo" in (page.get_attribute("#um-thumb-logo", "style") or ""))
     check("settings: preview shows logo + background", frame.locator(".um-logo").count() == 1 and frame.locator(".um-bg").count() == 1)
     if SHOTS:

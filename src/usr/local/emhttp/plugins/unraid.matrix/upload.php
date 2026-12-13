@@ -1,6 +1,9 @@
 <?php
 /* Matrix Login: upload or remove the logo / background image (stored on the flash drive).
- * Only reachable when logged in to the webGUI; Unraid checks the csrf_token on every POST. */
+ * Only reachable when logged in to the webGUI; Unraid checks the csrf_token on every POST.
+ *
+ * The image arrives as a data: URL in an ordinary form POST, like Unraid's own banner upload
+ * (FileUpload.php). Multipart file uploads stall in Unraid's nginx login check, so they're not used. */
 require_once __DIR__ . '/include/render.php';
 header('Content-Type: application/json');
 
@@ -19,10 +22,13 @@ if (($_POST['action'] ?? '') === 'remove') {
     um_reply(true);
 }
 
-$file = $_FILES['image'] ?? null;
-if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
-    $tooBig = in_array($file['error'] ?? 0, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true);
-    um_reply(false, $tooBig ? 'Too big for the server upload limit.' : 'No image received.', 400);
-}
-$err = um_store_image($kind, $file['tmp_name'], (int)$file['size']);
+$data = (string)($_POST['image'] ?? '');
+if (!preg_match('#^data:image/(png|jpeg|webp|gif);base64,#', $data, $m)) um_reply(false, 'No image received.', 400);
+$bin = base64_decode(substr($data, strlen($m[0])), true);
+if ($bin === false || $bin === '') um_reply(false, "The image didn't arrive in one piece. Try again.", 400);
+
+$tmp = tempnam(sys_get_temp_dir(), 'um-');
+file_put_contents($tmp, $bin);
+$err = um_store_image($kind, $tmp, strlen($bin));
+@unlink($tmp);
 $err ? um_reply(false, $err, 400) : um_reply(true);

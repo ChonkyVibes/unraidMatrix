@@ -130,7 +130,7 @@ _(Logo)_:
   <input type="button" value="_(Upload)_" onclick="$('#um-file-logo').click()">
   <input type="button" value="_(Remove)_" id="um-remove-logo" onclick="umRemove('logo')" <?=$umHas['logo'] ? '' : 'disabled'?>>
 
-> Shown above the server name. PNG, JPG, WebP or GIF, up to 512 KB. Saved straight away; press Apply to put it on the login page.
+> Shown above the server name. PNG, JPG, WebP or GIF; it's resized to fit and transparency is kept. Saved straight away; press Apply to put it on the login page.
 
 _(Background image)_:
 : <span class="um-thumb <?=$umHas['background'] ? '' : 'empty'?>" id="um-thumb-background" <?=$umHas['background'] ? "style=\"background-image:url('/plugins/unraid.matrix/image.php?kind=background&t=".time()."')\"" : ''?>></span>
@@ -138,7 +138,7 @@ _(Background image)_:
   <input type="button" value="_(Upload)_" onclick="$('#um-file-background').click()">
   <input type="button" value="_(Remove)_" id="um-remove-background" onclick="umRemove('background')" <?=$umHas['background'] ? '' : 'disabled'?>>
 
-> Laid over the theme's animation, behind the login box. Up to 3 MB.
+> Laid over the theme's animation, behind the login box. Any size: it's resized to 1920 px wide.
 
 _(Background strength)_:
 : <input type="range" class="um-range" name="BG_OPACITY" min="5" max="100" step="5" value="<?=$um['BG_OPACITY']?>" oninput="$('#um-op').text(this.value + '%')"> <span id="um-op"><?=$um['BG_OPACITY']?>%</span>
@@ -202,31 +202,52 @@ function umRefreshPreview() {
 }
 function umPreview() { window.open(umQuery(), '_blank'); }
 
+// Shrinks the picked image in the browser (logo: PNG up to 600x300, keeps transparency;
+// background: JPEG up to 1920x1200) and returns it as a data: URL.
+function umShrink(kind, file) {
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      URL.revokeObjectURL(url);
+      var logo = kind === 'logo', maxW = logo ? 600 : 1920, maxH = logo ? 300 : 1200;
+      var scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      var ctx = c.getContext('2d');
+      if (!logo) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height); }
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      if (logo) return resolve(c.toDataURL('image/png'));
+      var q = 0.86, out = c.toDataURL('image/jpeg', q);
+      while (out.length > 900000 && q > 0.5) { q -= 0.08; out = c.toDataURL('image/jpeg', q); }
+      resolve(out);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('That file isn\'t an image this browser can read.')); };
+    img.src = url;
+  });
+}
 function umUpload(kind, input) {
   if (!input.files.length) return;
-  var data = new FormData();
-  data.append('csrf_token', csrf_token);
-  data.append('kind', kind);
-  data.append('image', input.files[0]);
-  // fetch(), not $.ajax: Unraid's global $.ajaxPrefilter appends the CSRF token to every
-  // jQuery POST as text, which turns a FormData upload into a useless string.
-  fetch('/plugins/unraid.matrix/upload.php', {method: 'POST', body: data, credentials: 'same-origin'})
-    .then(function(r){
-      return r.text().then(function(t){ var j = null; try { j = JSON.parse(t); } catch (e) {} return {status: r.status, json: j, text: t}; });
-    })
-    .then(function(res){
-      if (!res.json || !res.json.ok) {
-        var why = (res.json && res.json.error) ||
-          ('Unraid answered with status ' + res.status + (res.text.trim() ? ': ' + res.text.trim().slice(0, 200) : ' and no message (often a CSRF check: reload the page and try again)'));
-        swal({title: 'Upload failed', text: why, type: 'error'});
-        return;
-      }
-      $('#um-thumb-' + kind).removeClass('empty').css('background-image', "url('/plugins/unraid.matrix/image.php?kind=" + kind + "&t=" + Date.now() + "')");
-      $('#um-remove-' + kind).prop('disabled', false);
-      umRefreshPreview();
-    })
-    .catch(function(e){ swal({title: 'Upload failed', text: e.message, type: 'error'}); })
-    .then(function(){ input.value = ''; });
+  var file = input.files[0];
+  input.value = '';
+  umShrink(kind, file).then(function(dataUrl){
+    // A plain form POST with the image as text, like Unraid's own banner upload: multipart
+    // uploads stall in Unraid's nginx login check. Unraid's $.ajaxPrefilter adds the csrf_token.
+    $.ajax({url: '/plugins/unraid.matrix/upload.php', type: 'POST', data: {kind: kind, image: dataUrl}, dataType: 'text'})
+      .always(function(a, status, b){
+        var xhr = status === 'success' ? b : a, text = xhr.responseText || '', json = null;
+        try { json = JSON.parse(text); } catch (e) {}
+        if (!json || !json.ok) {
+          var why = (json && json.error) ||
+            ('Unraid answered with status ' + xhr.status + (text.trim() ? ': ' + text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) : ' and no message (often a CSRF check: reload the page and try again)'));
+          swal({title: 'Upload failed', text: why, type: 'error'});
+          return;
+        }
+        $('#um-thumb-' + kind).removeClass('empty').css('background-image', "url('/plugins/unraid.matrix/image.php?kind=" + kind + "&t=" + Date.now() + "')");
+        $('#um-remove-' + kind).prop('disabled', false);
+        umRefreshPreview();
+      });
+  }, function(e){ swal({title: 'Upload failed', text: e.message, type: 'error'}); });
 }
 function umRemove(kind) {
   $.post('/plugins/unraid.matrix/upload.php', {kind: kind, action: 'remove'}, function(){

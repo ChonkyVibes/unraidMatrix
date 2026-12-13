@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "unraid.matrix">
 <!ENTITY author    "ChonkyVibes">
-<!ENTITY version   "2026.12.13b">
-<!ENTITY md5       "caf0736762765b61dd9933b96ca61deb">
+<!ENTITY version   "2026.12.13c">
+<!ENTITY md5       "fe37ceed15a3304a37fc9a29ac5b648a">
 <!ENTITY launch    "Settings/MatrixLogin">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/ChonkyVibes/unraidMatrix/main">
 <!ENTITY pluginURL "&gitURL;/unraid.matrix.plg">
@@ -22,6 +22,10 @@
         min="6.10.0">
 
 <CHANGES>
+###2026.12.13c
+- Fix logo / background uploads timing out (500): images are now sent the same way as Unraid's own banner upload
+- Images are resized in the browser before uploading (logo up to 600x300, background up to 1920 px), so any size works and the login page stays quick
+
 ###2026.12.13b
 - Fix logo / background uploads failing with "parsererror": Unraid's page script was mangling the upload
 - Clearer message if Unraid ever rejects an upload
