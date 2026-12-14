@@ -102,7 +102,7 @@ echo "--- safety: unexpected stock layout"
 echo '<html>new login</html>' > "$L"
 $A apply >/dev/null
 ok "login page left alone"         "grep -qx '<html>new login</html>' $L"
-ok "error remembered for the page" "grep -q '^error|' $UM_ROOT/tmp/unraid.matrix.last"
+ok "error remembered for the page" "grep -q '^error|' $P/.last"
 
 echo
 [ $FAILS -eq 0 ] && echo "test_apply: all passed" || echo "test_apply: $FAILS failed"

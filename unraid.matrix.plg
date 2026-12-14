@@ -3,7 +3,7 @@
 <!ENTITY name      "unraid.matrix">
 <!ENTITY author    "ChonkyVibes">
 <!ENTITY version   "2026.12.13c">
-<!ENTITY md5       "fe37ceed15a3304a37fc9a29ac5b648a">
+<!ENTITY md5       "8ec7fc531bb593ba7f70451f44dfd285">
 <!ENTITY launch    "Settings/MatrixLogin">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/ChonkyVibes/unraidMatrix/main">
 <!ENTITY pluginURL "&gitURL;/unraid.matrix.plg">
