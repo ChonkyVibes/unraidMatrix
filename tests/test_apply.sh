@@ -53,13 +53,9 @@ ok "PHP lint"                      "php -l $L >/dev/null"
 
 echo "--- extras"
 cfg 'THEME="minimal"' 'BANNER="Authorised access only"' 'MOTION="reduced"'
-php -r "require '$P/include/render.php'; um_store_image('logo', '$TESTS/fixtures/logo.png', filesize('$TESTS/fixtures/logo.png'));"
 $A apply >/dev/null
 ok "banner shown"                  "grep -q 'um-banner\">Authorised access only' $L"
 ok "motion setting in page"        "grep -q \"var mode = 'reduced'\" $L"
-ok "logo embedded"                 "grep -q 'class=\"um-logo\" src=\"data:image/png;base64,' $L"
-ok "non-image upload refused"      "php -r \"require '$P/include/render.php'; exit(um_store_image('logo', '$REPO/README.md', 10) ? 0 : 1);\""
-php -r "require '$P/include/render.php'; um_remove_image('logo');"
 
 echo "--- random modes"
 cfg 'THEME="random-boot"'

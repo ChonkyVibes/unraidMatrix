@@ -1,5 +1,5 @@
 <?php
-/* Matrix Login for Unraid: shared by the settings page, the preview, uploads and the apply script.
+/* Matrix Login for Unraid: shared by the settings page, the preview and the apply script.
  *
  * How a theme is installed: Unraid's own login logic (the PHP block at the top of the
  * stock .login.php: sessions, password checks, lockouts) is kept exactly as this Unraid
@@ -34,8 +34,6 @@ const UM_THEME_COLORS = [
     'space' => ['NEBULA_COLOR', 'NEBULA2_COLOR'], 'storm' => ['LIGHTNING_COLOR'],
     'cyber' => ['GLOW_COLOR'], 'synthwave' => ['GRID_COLOR'],
 ];
-const UM_IMAGES = ['logo' => 512 * 1024, 'background' => 3 * 1024 * 1024];  // max upload size
-const UM_IMAGE_TYPES = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp', 'image/gif' => 'gif'];
 const UM_MARKER = '/* unraid.matrix theme=';
 
 // UM_ROOT lets the test suite run all of this against a fake filesystem.
@@ -80,48 +78,11 @@ function um_config(array $override = []): array {
     $c['SUBTITLE']    = um_clean_text($c['SUBTITLE'] ?? '', 80);
     $c['BANNER']      = um_clean_text($c['BANNER'] ?? '', 140);
     $c['MOTION']      = in_array($c['MOTION'] ?? '', ['auto', 'full', 'reduced'], true) ? $c['MOTION'] : 'auto';
-    $c['BG_OPACITY']  = max(5, min(100, (int)($c['BG_OPACITY'] ?? 35)));
     return $c;
 }
 
 function um_is_random(array $c): bool { return isset(UM_RANDOM[$c['THEME']]); }
 function um_theme_label(string $t): string { return UM_THEMES[$t] ?? UM_RANDOM[$t] ?? $t; }
-
-// ---------- images (logo, background) ----------
-
-function um_image_file(string $kind): ?string {
-    foreach (UM_IMAGE_TYPES as $ext) {
-        $f = um_cfg_dir() . "/$kind.$ext";
-        if (is_file($f)) return $f;
-    }
-    return null;
-}
-
-/** data: URI for a stored image, so the login page (which visitors see before logging in) needs no extra request. */
-function um_image_data(string $kind): ?string {
-    $f = um_image_file($kind);
-    if (!$f) return null;
-    $mime = array_search(pathinfo($f, PATHINFO_EXTENSION), UM_IMAGE_TYPES, true);
-    $data = @file_get_contents($f);
-    return ($mime && $data !== false) ? "data:$mime;base64," . base64_encode($data) : null;
-}
-
-/** Stores an uploaded image after checking it really is one. Returns an error message or null. */
-function um_store_image(string $kind, string $tmp, int $size): ?string {
-    if (!isset(UM_IMAGES[$kind])) return 'Unknown image.';
-    if ($size > UM_IMAGES[$kind]) return 'Too big: the limit is ' . round(UM_IMAGES[$kind] / 1048576, 1) . ' MB.';
-    $info = @getimagesize($tmp);
-    $ext = $info ? (UM_IMAGE_TYPES[$info['mime']] ?? null) : null;
-    if (!$ext) return 'Use a PNG, JPG, WebP or GIF image.';
-    @mkdir(um_cfg_dir(), 0777, true);
-    um_remove_image($kind);
-    if (!@copy($tmp, um_cfg_dir() . "/$kind.$ext")) return "Couldn't save it to the flash drive.";
-    return null;
-}
-
-function um_remove_image(string $kind): void {
-    foreach (UM_IMAGE_TYPES as $ext) @unlink(um_cfg_dir() . "/$kind.$ext");
-}
 
 // ---------- rendering ----------
 
@@ -149,16 +110,14 @@ function um_insert(string $html, string $pattern, string $add, bool $before = fa
     return substr($html, 0, $at) . $add . substr($html, $at);
 }
 
-/** Extras that work on every theme: reduced motion, banner line, logo, background image. */
-function um_decorate(string $html, array $c, ?array $images): string {
+/** Extras that work on every theme: reduced motion, banner line. */
+function um_decorate(string $html, array $c): string {
     $rgb = um_rgb($c['ACCENT_COLOR']);
     $motion = um_js($c['MOTION']);
     $head = <<<HTML
 
     <style>
     .um-banner{margin:1rem 0 0;padding:.55rem .8rem;border:1px solid rgba($rgb,.3);border-radius:6px;background:rgba($rgb,.07);color:rgba($rgb,.9);font-size:.7rem;line-height:1.45;letter-spacing:.06em;text-align:center;width:100%;box-sizing:border-box}
-    .um-logo{display:block;max-width:140px;max-height:80px;margin:0 auto .85rem;object-fit:contain}
-    .um-bg{position:fixed;inset:0;z-index:1;pointer-events:none;background-position:center;background-size:cover;background-repeat:no-repeat}
     html.um-reduced *,html.um-reduced *::before,html.um-reduced *::after{animation-play-state:paused!important}
     </style>
     <script>
@@ -177,13 +136,6 @@ function um_decorate(string $html, array $c, ?array $images): string {
     </script>
 HTML;
     $html = um_insert($html, '/<head[^>]*>/i', $head);
-    if ($images['background'] ?? null) {
-        $op = $c['BG_OPACITY'] / 100;
-        $html = um_insert($html, '/<body[^>]*>/i', "\n    <div class=\"um-bg\" style=\"opacity:$op;background-image:url('{$images['background']}')\"></div>");
-    }
-    if ($images['logo'] ?? null) {
-        $html = um_insert($html, '/<h1\b/i', "<img class=\"um-logo\" src=\"{$images['logo']}\" alt=\"\">\n            ", true);
-    }
     if ($c['BANNER'] !== '') {
         $html = um_insert($html, '#</form>#i', "\n                <div class=\"um-banner\">" . um_html($c['BANNER']) . "</div>");
     }
@@ -191,13 +143,12 @@ HTML;
 }
 
 /** One theme's HTML with the settings filled in, each escaped for where it lands. */
-function um_theme_html(array $c, ?string $theme = null, ?array $images = null): ?string {
+function um_theme_html(array $c, ?string $theme = null): ?string {
     $theme = $theme ?? $c['THEME'];
     if (!isset(UM_THEMES[$theme])) return null;
     $src = @file_get_contents(um_plugin_dir() . "/themes/{$theme}_login.php");
     if ($src === false || !($parts = um_split($src))) return null;
     if (um_is_random($c)) $c = array_merge($c, UM_PALETTES[$theme]);  // random mode: each theme in its own colours
-    $images = $images ?? ['logo' => um_image_data('logo'), 'background' => um_image_data('background')];
     $name = $c['SERVER_NAME'] !== '' ? $c['SERVER_NAME'] : um_server_name();
     $html = strtr($parts[1], [
         '%%SERVER_NAME%%'   => um_html($name),
@@ -212,7 +163,7 @@ function um_theme_html(array $c, ?string $theme = null, ?array $images = null): 
         '%%GRID_COLOR%%'    => $c['GRID_COLOR'],
         '%%GRID_RGB%%'      => um_rgb($c['GRID_COLOR']),
     ]);
-    return um_decorate($html, $c, $images);
+    return um_decorate($html, $c);
 }
 
 function um_pick_theme(): string { return array_rand(UM_THEMES); }
@@ -231,10 +182,9 @@ function um_build(string $stock, array $c): ?array {
     $logic = um_split($stock);
     if (!$logic) return null;
     if ($c['THEME'] === 'random-load') {
-        $images = ['logo' => um_image_data('logo'), 'background' => um_image_data('background')];
         $files = [];
         foreach (array_keys(UM_THEMES) as $t) {
-            $html = um_theme_html($c, $t, $images);
+            $html = um_theme_html($c, $t);
             if ($html === null) return null;
             $files[um_rendered_dir() . "/$t.php"] = $html;
         }

@@ -2,7 +2,7 @@
 /* Matrix Login: shows a theme with the settings-page values (saved or not). Nothing is written. */
 require_once __DIR__ . '/include/render.php';
 
-$fields = array_merge(['THEME', 'SERVER_NAME', 'SUBTITLE', 'BANNER', 'MOTION', 'BG_OPACITY'], UM_COLORS);
+$fields = array_merge(['THEME', 'SERVER_NAME', 'SUBTITLE', 'BANNER', 'MOTION'], UM_COLORS);
 $c = um_config(array_intersect_key($_GET, array_flip($fields)));
 $theme = um_is_random($c) ? um_pick_theme() : $c['THEME'];
 $html = um_theme_html($c, $theme);

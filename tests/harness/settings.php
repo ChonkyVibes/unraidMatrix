@@ -24,4 +24,15 @@ $.ajaxPrefilter(function(s, orig, xhr){
 <style>body{background:#1c1c1c;color:#ddd;font:13px sans-serif;padding:16px} dl{display:grid;grid-template-columns:220px 1fr;margin:6px 0} dt{font-weight:bold} dd{margin:0} blockquote{display:none} .green-text{color:#6c6}</style>
 </head><body><iframe name="progressFrame" style="display:none"></iframe>
 <?php eval('?>' . Markdown(parse_text($page))); ?>
+<script>
+// Copied from Unraid's DefaultPageLayout/BodyInlineJS.php: Apply starts locked and only unlocks
+// when one of these kinds of field changes (colour pickers aren't in the list).
+$(function(){
+  $('input[value="Apply"]').prop('disabled',true);
+  $('form').find('select,input[type=text],input[type=number],input[type=password],input[type=checkbox],input[type=radio],input[type=file],textarea').not('.lock').each(function(){$(this).on('input change',function() {
+    var form = $(this).parentsUntil('form').parent();
+    form.find('input[value="Apply"]').not('input.lock').prop('disabled',false);
+  });});
+});
+</script>
 </body></html>
