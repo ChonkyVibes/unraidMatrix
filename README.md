@@ -47,7 +47,6 @@ On first install it switches on the Matrix theme straight away, using your serve
 - pick a theme (it loads that theme's own colours), or **Random**: a new theme each boot, or each visit
 - set the name, subtitle and colours (only the colours the chosen theme uses are shown), with **Reset colours**
 - add an optional **login banner** line under the form (e.g. "Authorised access only")
-- upload a **logo** (shown above the name) and a **background image** (laid over the animation, with a strength slider)
 - set **motion**: full, reduced (gentler animation, lighter on old tablets and phones), or automatic (reduced on devices set to reduce motion)
 - watch a **live preview** right on the settings page as you change things, or open it full size
 - **Restore stock login** in one click
@@ -150,7 +149,6 @@ unraidMatrix/
 │   ├── include/render.php    # Builds the themed page, keeps Unraid's login logic
 │   ├── scripts/apply.php     # Apply / restore (runs at boot and on Apply)
 │   ├── preview.php           # Live preview
-│   ├── upload.php, image.php # Logo / background uploads
 │   └── themes/*_login.php    # The seven themes
 ├── archive/                  # Built plugin packages
 ├── build.sh                  # Builds a package and updates the .plg
