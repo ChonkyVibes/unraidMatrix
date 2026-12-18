@@ -16,9 +16,10 @@ const UM_THEMES = [
     'amber'     => 'Amber CRT',
     'synthwave' => 'Synthwave',
     'minimal'   => 'Minimal',
+    'arcade'    => 'Arcade attack',
 ];
 const UM_RANDOM = ['random-boot' => 'Random (new theme each boot)', 'random-load' => 'Random (new theme each visit)'];
-const UM_COLORS = ['ACCENT_COLOR', 'NEBULA_COLOR', 'NEBULA2_COLOR', 'LIGHTNING_COLOR', 'GLOW_COLOR', 'GRID_COLOR'];
+const UM_COLORS = ['ACCENT_COLOR', 'NEBULA_COLOR', 'NEBULA2_COLOR', 'LIGHTNING_COLOR', 'GLOW_COLOR', 'GRID_COLOR', 'ALIEN_COLOR', 'SAUCER_COLOR'];
 // Each theme's own colours: what "Reset colours" puts back, and what random mode uses.
 const UM_PALETTES = [
     'matrix'    => ['ACCENT_COLOR' => '#00ff41'],
@@ -28,11 +29,13 @@ const UM_PALETTES = [
     'amber'     => ['ACCENT_COLOR' => '#ffb000'],
     'synthwave' => ['ACCENT_COLOR' => '#ff3cac', 'GRID_COLOR' => '#29d3ff'],
     'minimal'   => ['ACCENT_COLOR' => '#6ea8fe'],
+    'arcade'    => ['ACCENT_COLOR' => '#39ff14', 'ALIEN_COLOR' => '#f4f4f4', 'SAUCER_COLOR' => '#ff2d55'],
 ];
 // Which extra colours each theme uses (the accent is used by all of them).
 const UM_THEME_COLORS = [
     'space' => ['NEBULA_COLOR', 'NEBULA2_COLOR'], 'storm' => ['LIGHTNING_COLOR'],
     'cyber' => ['GLOW_COLOR'], 'synthwave' => ['GRID_COLOR'],
+    'arcade' => ['ALIEN_COLOR', 'SAUCER_COLOR'],
 ];
 const UM_MARKER = '/* unraid.matrix theme=';
 
@@ -162,6 +165,10 @@ function um_theme_html(array $c, ?string $theme = null): ?string {
         '%%GLOW_RGB%%'      => um_rgb($c['GLOW_COLOR']),
         '%%GRID_COLOR%%'    => $c['GRID_COLOR'],
         '%%GRID_RGB%%'      => um_rgb($c['GRID_COLOR']),
+        '%%ALIEN_COLOR%%'   => $c['ALIEN_COLOR'],
+        '%%ALIEN_RGB%%'     => um_rgb($c['ALIEN_COLOR']),
+        '%%SAUCER_COLOR%%'  => $c['SAUCER_COLOR'],
+        '%%SAUCER_RGB%%'    => um_rgb($c['SAUCER_COLOR']),
     ]);
     return um_decorate($html, $c);
 }

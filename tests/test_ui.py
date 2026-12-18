@@ -14,7 +14,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 SHOTS = sys.argv[sys.argv.index("--shots") + 1] if "--shots" in sys.argv else None
 LOGIN = f"{ROOT}/usr/local/emhttp/webGui/include/.login.php"
 CFGDIR = f"{ROOT}/boot/config/plugins/unraid.matrix"
-THEMES = ["matrix", "space", "storm", "cyber", "amber", "synthwave", "minimal"]
+THEMES = ["matrix", "space", "storm", "cyber", "amber", "synthwave", "minimal", "arcade"]
 PALETTES = json.loads(subprocess.check_output(["php", "-r",
     f"require '{ROOT}/usr/local/emhttp/plugins/unraid.matrix/include/render.php'; echo json_encode(UM_PALETTES);"]))
 results = []

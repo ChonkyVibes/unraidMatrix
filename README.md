@@ -25,8 +25,9 @@ Install the plugin, pick a theme in Settings, done.
 | `amber` | Old amber phosphor terminal | Server log typing out behind the box, scanlines, screen flicker |
 | `synthwave` | Retro outrun sunset | Striped neon sun, mountains, grid floor rolling towards you |
 | `minimal` | Clean and quiet | Soft colour glows drifting slowly, frosted-glass login box |
+| `arcade` | Retro arcade shooter | Pixel aliens marching down, a cannon picking them off, bunkers, a mystery saucer |
 
-![All seven themes](docs/themes.png)
+![The original seven themes](docs/themes.png)
 
 ---
 
@@ -137,6 +138,17 @@ Default colour: accent `#6ea8fe` (soft blue)
 - Clean type, rounded inputs, solid accent button
 - The calmest of the lot: good for a work-ish server
 
+### `arcade` — Arcade attack
+
+Default colours: accent `#39ff14` (arcade green), aliens `#f4f4f4` (white), saucer `#ff2d55` (red)
+
+![Arcade attack](docs/arcade.png)
+
+- A wave of pixel aliens marches side to side and steps down, speeding up as they thin out
+- A cannon plays itself: picks a column, slides under it, fires; aliens drop zig-zag bombs back
+- Bunkers that chip away, a mystery saucer for bonus points, live score, hi-score and wave count
+- Chunky pixel login box, blinking INSERT COIN, a LOGIN button that presses in
+
 ---
 
 ## Development
@@ -149,7 +161,7 @@ unraidMatrix/
 │   ├── include/render.php    # Builds the themed page, keeps Unraid's login logic
 │   ├── scripts/apply.php     # Apply / restore (runs at boot and on Apply)
 │   ├── preview.php           # Live preview
-│   └── themes/*_login.php    # The seven themes
+│   └── themes/*_login.php    # The eight themes
 ├── archive/                  # Built plugin packages
 ├── build.sh                  # Builds a package and updates the .plg
 ├── plugins/, ca_profile.xml  # Community Apps listing

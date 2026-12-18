@@ -1,6 +1,6 @@
 <CommunityApplications>
   <Profile>
-    Matrix Login: animated, themed login pages for Unraid. Pick from seven themes (or a random one), set the name, subtitle and colours from a settings page with a live preview, and restore the stock login in one click. It keeps Unraid's own login logic and only swaps the page design, so login security fixes in Unraid updates still apply. Support and bug reports: GitHub issues.
+    Matrix Login: animated, themed login pages for Unraid. Pick from eight themes (or a random one), set the name, subtitle and colours from a settings page with a live preview, and restore the stock login in one click. It keeps Unraid's own login logic and only swaps the page design, so login security fixes in Unraid updates still apply. Support and bug reports: GitHub issues.
   </Profile>
   <WebPage>https://github.com/ChonkyVibes/unraidMatrix</WebPage>
 </CommunityApplications>
