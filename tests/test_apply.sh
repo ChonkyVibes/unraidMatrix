@@ -32,7 +32,7 @@ ok "PHP lint"                      "php -l $L >/dev/null"
 ok "fresh stock copy kept"         "cmp -s $STOCK $I/.login.unraid-matrix-stock.php"
 
 echo "--- every theme applies"
-for t in matrix space storm cyber amber synthwave minimal; do
+for t in matrix space storm cyber amber synthwave minimal arcade; do
   cfg "THEME=\"$t\""
   $A apply >/dev/null
   ok "$t applies + lints" "grep -q 'theme=$t ' $L && php -l $L >/dev/null && ! grep -q '%%' $L"
@@ -60,11 +60,11 @@ ok "motion setting in page"        "grep -q \"var mode = 'reduced'\" $L"
 echo "--- random modes"
 cfg 'THEME="random-boot"'
 $A apply >/dev/null
-ok "random-boot picks a theme"     "grep -Eq 'theme=random-boot:(matrix|space|storm|cyber|amber|synthwave|minimal) ' $L && php -l $L >/dev/null"
+ok "random-boot picks a theme"     "grep -Eq 'theme=random-boot:(matrix|space|storm|cyber|amber|synthwave|minimal|arcade) ' $L && php -l $L >/dev/null"
 cfg 'THEME="random-load"'
 $A apply >/dev/null
 ok "random-load page"              "grep -q 'theme=random-load ' $L && grep -q 'array_rand' $L && php -l $L >/dev/null"
-ok "random-load renders all 7"     "[ \$(ls $P/rendered/*.php | wc -l) -eq 7 ]"
+ok "random-load renders all 8"     "[ \$(ls $P/rendered/*.php | wc -l) -eq 8 ]"
 ok "renders lint"                  "for f in $P/rendered/*.php; do php -l \$f >/dev/null || exit 1; done"
 ok "renders use own colours"       "grep -q '#ffb000' $P/rendered/amber.php && grep -q '#00ff41' $P/rendered/matrix.php"
 

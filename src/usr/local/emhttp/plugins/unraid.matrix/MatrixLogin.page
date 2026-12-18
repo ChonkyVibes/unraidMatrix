@@ -113,6 +113,14 @@ _(Grid colour)_:
 : <?=$umColor('GRID_COLOR')?>
 </div>
 
+<div markdown="1" class="um-opt" data-themes="arcade">
+_(Alien colour)_:
+: <?=$umColor('ALIEN_COLOR')?>
+
+_(Saucer colour)_:
+: <?=$umColor('SAUCER_COLOR')?>
+</div>
+
 <div markdown="1" class="um-opt" data-themes="all">
 &nbsp;
 : <input type="button" value="_(Reset colours)_" onclick="umResetColours()">
@@ -137,7 +145,7 @@ _(Preview)_:
 <script>
 var umPalettes = <?=json_encode(UM_PALETTES)?>;
 var umDefaults = <?=json_encode(array_intersect_key(um_defaults(), array_flip(UM_COLORS)))?>;
-var umFields = ['THEME','SERVER_NAME','SUBTITLE','BANNER','MOTION','ACCENT_COLOR','NEBULA_COLOR','NEBULA2_COLOR','LIGHTNING_COLOR','GLOW_COLOR','GRID_COLOR'];
+var umFields = ['THEME','SERVER_NAME','SUBTITLE','BANNER','MOTION','ACCENT_COLOR','NEBULA_COLOR','NEBULA2_COLOR','LIGHTNING_COLOR','GLOW_COLOR','GRID_COLOR','ALIEN_COLOR','SAUCER_COLOR'];
 
 function umForm() { return document.matrix_login; }
 function umIsRandom() { return umForm().THEME.value.indexOf('random') === 0; }

@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <Plugin>
   <Name>Matrix Login</Name>
-  <Overview>Swap Unraid's login screen for an animated theme: Matrix rain, Deep space, Thunderstorm, Cyberpunk, Amber CRT, Synthwave or Minimal, or a random one each boot or visit. Under Settings &gt; Utilities &gt; Matrix Login set your server name, subtitle, colours, an optional login banner line and a reduced-motion mode for older devices, with a live preview as you go and one-click restore of the stock login. Re-applied automatically at every boot. Unraid's own login logic (sessions, password checks, lockouts) is kept as your Unraid version ships it and only the page design is swapped, so login fixes in Unraid updates keep working. Uninstalling puts the stock login page back.</Overview>
+  <Overview>Swap Unraid's login screen for an animated theme: Matrix rain, Deep space, Thunderstorm, Cyberpunk, Amber CRT, Synthwave, Minimal or Arcade attack (a retro alien shooter), or a random one each boot or visit. Under Settings &gt; Utilities &gt; Matrix Login set your server name, subtitle, colours, an optional login banner line and a reduced-motion mode for older devices, with a live preview as you go and one-click restore of the stock login. Re-applied automatically at every boot. Unraid's own login logic (sessions, password checks, lockouts) is kept as your Unraid version ships it and only the page design is swapped, so login fixes in Unraid updates keep working. Uninstalling puts the stock login page back.</Overview>
   <PluginURL>https://raw.githubusercontent.com/ChonkyVibes/unraidMatrix/main/unraid.matrix.plg</PluginURL>
   <PluginAuthor>ChonkyVibes</PluginAuthor>
   <Support>https://github.com/ChonkyVibes/unraidMatrix/issues</Support>
