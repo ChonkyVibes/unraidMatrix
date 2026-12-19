@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "unraid.matrix">
 <!ENTITY author    "ChonkyVibes">
-<!ENTITY version   "2026.12.13c">
-<!ENTITY md5       "8ec7fc531bb593ba7f70451f44dfd285">
+<!ENTITY version   "2026.12.19">
+<!ENTITY md5       "e2f1ae2480c83081db5c6f0298b57793">
 <!ENTITY launch    "Settings/MatrixLogin">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/ChonkyVibes/unraidMatrix/main">
 <!ENTITY pluginURL "&gitURL;/unraid.matrix.plg">
@@ -22,6 +22,10 @@
         min="6.10.0">
 
 <CHANGES>
+###2026.12.19
+- Fix: changing just a colour (or pressing Reset colours) now lets you press Apply
+- Removed the logo and background image options; any images saved earlier are cleared from the flash drive
+
 ###2026.12.13c
 - Fix logo / background uploads timing out (500): images are now sent the same way as Unraid's own banner upload
 - Images are resized in the browser before uploading (logo up to 600x300, background up to 1920 px), so any size works and the login page stays quick
@@ -46,9 +50,10 @@
 - Live preview, one-click restore, re-applied automatically at every boot (no User Script needed)
 </CHANGES>
 
-<!-- Clear out older packages from the flash drive. -->
+<!-- Clear out older packages from the flash drive, and images from the old logo / background option. -->
 <FILE Run="/bin/bash">
 <INLINE>
+rm -f &cfgdir;/logo.* &cfgdir;/background.*
 for f in &cfgdir;/&name;-*.txz; do
   if [ -e "$f" ] ; then
     if [ "$f" != "&cfgdir;/&package;.txz" ] ; then rm -f "$f" ; fi

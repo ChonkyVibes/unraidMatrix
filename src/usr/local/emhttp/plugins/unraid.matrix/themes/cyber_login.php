@@ -545,7 +545,7 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
                     </div>
 
                     <? if ($twoFactorRequired && !empty($token)) { ?>
-                        <input name="token" type="hidden" value="<?= $token ?>">
+                        <input name="token" type="hidden" value="<?= htmlspecialchars((string)$token, ENT_QUOTES, 'UTF-8') ?>">
                     <? } ?>
 
                     <div class="btn-wrap">
@@ -598,7 +598,7 @@ $theme_dark = in_array($display['theme'], ['black', 'gray']);
         <script type="text/javascript">
             const $elsToRemove = document.querySelectorAll('.js-removeTimeout');
             const $elsToShow   = document.querySelectorAll('.js-addTimeout');
-            const tokenName = '<?=$token?>'.slice(-20);
+            const tokenName = <?= json_encode((string)$token, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE) ?>.slice(-20);
             const ts = Date.now();
             const timeoutStarted = sessionStorage.getItem(tokenName) ? Number(sessionStorage.getItem(tokenName)) : ts;
             const timeoutDiff = ts - timeoutStarted;

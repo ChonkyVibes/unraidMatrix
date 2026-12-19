@@ -1,10 +1,10 @@
 """Browser tests: every theme renders cleanly, reduced motion works, and the settings page
-works end to end (theme colours, reset, random, live preview, uploads, Apply, Restore).
+works end to end (theme colours, reset, random, live preview, Apply after a colour change, Restore).
 
 Needs: tests/setup-root.sh --serve already running (UM_ROOT, UM_PORT), and playwright.
 Run:   python3 tests/test_ui.py [--shots DIR]
 """
-import json, os, struct, subprocess, sys, tempfile, zlib
+import json, os, subprocess, sys
 from urllib.parse import urlencode
 from playwright.sync_api import sync_playwright
 
@@ -29,21 +29,6 @@ def page_errors(page):
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
     return errs
-
-
-def big_png(path, w=3200, h=2000):
-    """A large plain PNG, made without any imaging library."""
-    row = b"\x00" + bytes([30, 90, 160]) * w
-    raw = zlib.compress(row * h, 9)
-    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
-    with open(path, "wb") as f:
-        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", raw) + chunk(b"IEND", b""))
-
-
-def png_size(path):
-    with open(path, "rb") as f:
-        head = f.read(24)
-    return struct.unpack(">II", head[16:24])
 
 
 def fps(page):
@@ -110,30 +95,6 @@ with sync_playwright() as p:
     check("settings: live preview updates (banner escaped)",
           frame.locator(".um-banner").inner_text() == "Authorised access only <b>x</b>")
 
-    tmp = tempfile.mkdtemp()
-    notimg = os.path.join(tmp, "notes.png")
-    with open(notimg, "w") as f:
-        f.write("not really an image")
-    page.set_input_files("#um-file-logo", notimg)
-    page.wait_for_timeout(800)
-    check("settings: non-image refused with a clear message", "isn't an image" in (page.evaluate("window.lastSwal && window.lastSwal.text") or ""))
-    page.evaluate("window.lastSwal = null")
-    page.set_input_files("#um-file-logo", f"{TESTS}/fixtures/logo.png")
-    page.wait_for_timeout(800)
-    page.set_input_files("#um-file-background", f"{TESTS}/fixtures/logo.png")
-    page.wait_for_timeout(1800)
-    check("settings: uploads stored", os.path.exists(f"{CFGDIR}/logo.png") and os.path.exists(f"{CFGDIR}/background.jpg"))
-    check("settings: no upload errors", not page.evaluate("window.lastSwal"))
-    big = os.path.join(tmp, "huge.png")
-    big_png(big)
-    page.set_input_files("#um-file-logo", big)
-    page.wait_for_timeout(2500)
-    lw, lh = png_size(f"{CFGDIR}/logo.png")
-    check(f"settings: huge logo shrunk to fit ({lw}x{lh})", lw <= 600 and lh <= 300)
-    page.set_input_files("#um-file-logo", f"{TESTS}/fixtures/logo.png")
-    page.wait_for_timeout(1200)
-    check("settings: thumbnail shown", "image.php?kind=logo" in (page.get_attribute("#um-thumb-logo", "style") or ""))
-    check("settings: preview shows logo + background", frame.locator(".um-logo").count() == 1 and frame.locator(".um-bg").count() == 1)
     if SHOTS:
         page.screenshot(path=f"{SHOTS}/settings.png", full_page=True)
 
@@ -141,15 +102,22 @@ with sync_playwright() as p:
     page.wait_for_timeout(2500)
     login = open(LOGIN).read()
     check("settings: Apply puts synthwave live", "theme=synthwave " in login)
-    check("settings: Apply includes banner, logo, background",
-          "Authorised access only &lt;b&gt;x&lt;/b&gt;" in login and 'class="um-logo"' in login and "um-bg" in login)
+    check("settings: Apply includes the banner", "Authorised access only &lt;b&gt;x&lt;/b&gt;" in login)
     page.goto(f"{URL}/harness/settings.php")
     page.wait_for_timeout(800)
     check("settings: status shows the live theme", "Synthwave theme is live" in page.inner_text("body"))
-    check("settings: logo present before remove", os.path.exists(f"{CFGDIR}/logo.png"))
-    page.click("#um-remove-logo")
-    page.wait_for_timeout(600)
-    check("settings: remove logo", not os.path.exists(f"{CFGDIR}/logo.png"))
+    check("settings: no logo or background options", page.locator("#um-file-logo, #um-file-background, input[name=BG_OPACITY]").count() == 0)
+    apply_btn = "input[type=submit][value=Apply]"
+    check("settings: Apply locked until something changes", page.is_disabled(apply_btn))
+    page.fill("input[name=ACCENT_COLOR]", "#ff8800")   # colour change only: Unraid doesn't unlock Apply for these
+    check("settings: changing just a colour unlocks Apply", page.is_enabled(apply_btn))
+    page.click(apply_btn)
+    page.wait_for_timeout(2500)
+    check("settings: Apply saves the new colour", "#ff8800" in open(LOGIN).read())
+    page.goto(f"{URL}/harness/settings.php")
+    page.wait_for_timeout(800)
+    page.click("input[value='Reset colours']")
+    check("settings: Reset colours unlocks Apply", page.is_enabled(apply_btn))
     page.click("input[value='Restore stock login']")
     page.wait_for_timeout(2500)
     check("settings: Restore puts the stock page back", "unraid.matrix theme=" not in open(LOGIN).read())

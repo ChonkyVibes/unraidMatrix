@@ -15,7 +15,6 @@ $umStates = [
   'legacy'  => "<span class='orange-text'><i class='fa fa-exclamation-triangle'></i> Themed by the old install.sh User Script. Delete that script, then press Apply here.</span>",
   'missing' => "<span class='red-text'><i class='fa fa-times'></i> Can't find Unraid's login page</span>",
 ];
-$umHas = ['logo' => (bool)um_image_file('logo'), 'background' => (bool)um_image_file('background')];
 $umColor = function ($key) use ($um) {
   return "<span class='um-color'><input type='color' name='$key' value='{$um[$key]}' oninput='umHex(this)'><code>{$um[$key]}</code></span>";
 };
@@ -23,13 +22,8 @@ $umColor = function ($key) use ($um) {
 <style>
 .um-color input[type=color]{width:46px;height:28px;padding:0;border:none;background:none;vertical-align:middle;cursor:pointer}
 .um-color code{margin-left:8px}
-.um-thumb{display:inline-block;vertical-align:middle;width:120px;height:64px;margin-right:10px;border:1px solid rgba(128,128,128,.35);border-radius:4px;
-  background:#111 center/contain no-repeat}
-.um-thumb.empty{background:repeating-linear-gradient(45deg,#1a1a1a 0 8px,#222 8px 16px)}
-.um-file{display:none}
 .um-preview-box{position:relative;width:640px;max-width:100%;aspect-ratio:16/10;overflow:hidden;border:1px solid rgba(128,128,128,.35);border-radius:6px;background:#000}
 .um-preview-box iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform-origin:0 0}
-.um-range{vertical-align:middle;width:200px}
 </style>
 
 <form markdown="1" name="matrix_login" method="POST" action="/update.php" target="progressFrame">
@@ -124,27 +118,6 @@ _(Grid colour)_:
 : <input type="button" value="_(Reset colours)_" onclick="umResetColours()">
 </div>
 
-_(Logo)_:
-: <span class="um-thumb <?=$umHas['logo'] ? '' : 'empty'?>" id="um-thumb-logo" <?=$umHas['logo'] ? "style=\"background-image:url('/plugins/unraid.matrix/image.php?kind=logo&t=".time()."')\"" : ''?>></span>
-  <input type="file" class="um-file" id="um-file-logo" accept="image/png,image/jpeg,image/webp,image/gif" onchange="umUpload('logo', this)">
-  <input type="button" value="_(Upload)_" onclick="$('#um-file-logo').click()">
-  <input type="button" value="_(Remove)_" id="um-remove-logo" onclick="umRemove('logo')" <?=$umHas['logo'] ? '' : 'disabled'?>>
-
-> Shown above the server name. PNG, JPG, WebP or GIF; it's resized to fit and transparency is kept. Saved straight away; press Apply to put it on the login page.
-
-_(Background image)_:
-: <span class="um-thumb <?=$umHas['background'] ? '' : 'empty'?>" id="um-thumb-background" <?=$umHas['background'] ? "style=\"background-image:url('/plugins/unraid.matrix/image.php?kind=background&t=".time()."')\"" : ''?>></span>
-  <input type="file" class="um-file" id="um-file-background" accept="image/png,image/jpeg,image/webp,image/gif" onchange="umUpload('background', this)">
-  <input type="button" value="_(Upload)_" onclick="$('#um-file-background').click()">
-  <input type="button" value="_(Remove)_" id="um-remove-background" onclick="umRemove('background')" <?=$umHas['background'] ? '' : 'disabled'?>>
-
-> Laid over the theme's animation, behind the login box. Any size: it's resized to 1920 px wide.
-
-_(Background strength)_:
-: <input type="range" class="um-range" name="BG_OPACITY" min="5" max="100" step="5" value="<?=$um['BG_OPACITY']?>" oninput="$('#um-op').text(this.value + '%')"> <span id="um-op"><?=$um['BG_OPACITY']?>%</span>
-
-> How strongly the background image shows over the animation.
-
 _(Preview)_:
 : <div class="um-preview-box"><iframe id="um-preview" title="Login preview" tabindex="-1"></iframe></div>
   <input type="button" value="_(Open full size)_" onclick="umPreview()"> <span class="um-note" id="um-preview-note"></span>
@@ -164,11 +137,14 @@ _(Preview)_:
 <script>
 var umPalettes = <?=json_encode(UM_PALETTES)?>;
 var umDefaults = <?=json_encode(array_intersect_key(um_defaults(), array_flip(UM_COLORS)))?>;
-var umFields = ['THEME','SERVER_NAME','SUBTITLE','BANNER','MOTION','BG_OPACITY','ACCENT_COLOR','NEBULA_COLOR','NEBULA2_COLOR','LIGHTNING_COLOR','GLOW_COLOR','GRID_COLOR'];
+var umFields = ['THEME','SERVER_NAME','SUBTITLE','BANNER','MOTION','ACCENT_COLOR','NEBULA_COLOR','NEBULA2_COLOR','LIGHTNING_COLOR','GLOW_COLOR','GRID_COLOR'];
 
 function umForm() { return document.matrix_login; }
 function umIsRandom() { return umForm().THEME.value.indexOf('random') === 0; }
-function umHex(input) { $(input).next('code').text(input.value); umQueuePreview(); }
+// Unraid unlocks the Apply button only when a text box, select, checkbox etc. changes;
+// it doesn't watch colour pickers, so colour changes (and Reset colours) unlock it here.
+function umDirty() { $(umForm()).find('input[type=submit]').prop('disabled', false); }
+function umHex(input) { $(input).next('code').text(input.value); umDirty(); umQueuePreview(); }
 
 function umShowFields() {
   var theme = umForm().THEME.value, random = umIsRandom();
@@ -186,7 +162,7 @@ function umThemeChanged() {
   umShowFields();
   umQueuePreview();
 }
-function umResetColours() { umSetColours(umForm().THEME.value); umQueuePreview(); }
+function umResetColours() { umSetColours(umForm().THEME.value); umDirty(); umQueuePreview(); }
 
 function umQuery() {
   var f = umForm(), q = {};
@@ -202,60 +178,6 @@ function umRefreshPreview() {
 }
 function umPreview() { window.open(umQuery(), '_blank'); }
 
-// Shrinks the picked image in the browser (logo: PNG up to 600x300, keeps transparency;
-// background: JPEG up to 1920x1200) and returns it as a data: URL.
-function umShrink(kind, file) {
-  return new Promise(function(resolve, reject){
-    var url = URL.createObjectURL(file), img = new Image();
-    img.onload = function(){
-      URL.revokeObjectURL(url);
-      var logo = kind === 'logo', maxW = logo ? 600 : 1920, maxH = logo ? 300 : 1200;
-      var scale = Math.min(1, maxW / img.naturalWidth, maxH / img.naturalHeight);
-      var c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(img.naturalWidth * scale));
-      c.height = Math.max(1, Math.round(img.naturalHeight * scale));
-      var ctx = c.getContext('2d');
-      if (!logo) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height); }
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      if (logo) return resolve(c.toDataURL('image/png'));
-      var q = 0.86, out = c.toDataURL('image/jpeg', q);
-      while (out.length > 900000 && q > 0.5) { q -= 0.08; out = c.toDataURL('image/jpeg', q); }
-      resolve(out);
-    };
-    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error('That file isn\'t an image this browser can read.')); };
-    img.src = url;
-  });
-}
-function umUpload(kind, input) {
-  if (!input.files.length) return;
-  var file = input.files[0];
-  input.value = '';
-  umShrink(kind, file).then(function(dataUrl){
-    // A plain form POST with the image as text, like Unraid's own banner upload: multipart
-    // uploads stall in Unraid's nginx login check. Unraid's $.ajaxPrefilter adds the csrf_token.
-    $.ajax({url: '/plugins/unraid.matrix/upload.php', type: 'POST', data: {kind: kind, image: dataUrl}, dataType: 'text'})
-      .always(function(a, status, b){
-        var xhr = status === 'success' ? b : a, text = xhr.responseText || '', json = null;
-        try { json = JSON.parse(text); } catch (e) {}
-        if (!json || !json.ok) {
-          var why = (json && json.error) ||
-            ('Unraid answered with status ' + xhr.status + (text.trim() ? ': ' + text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) : ' and no message (often a CSRF check: reload the page and try again)'));
-          swal({title: 'Upload failed', text: why, type: 'error'});
-          return;
-        }
-        $('#um-thumb-' + kind).removeClass('empty').css('background-image', "url('/plugins/unraid.matrix/image.php?kind=" + kind + "&t=" + Date.now() + "')");
-        $('#um-remove-' + kind).prop('disabled', false);
-        umRefreshPreview();
-      });
-  }, function(e){ swal({title: 'Upload failed', text: e.message, type: 'error'}); });
-}
-function umRemove(kind) {
-  $.post('/plugins/unraid.matrix/upload.php', {kind: kind, action: 'remove'}, function(){
-    $('#um-thumb-' + kind).addClass('empty').css('background-image', '');
-    $('#um-remove-' + kind).prop('disabled', true);
-    umRefreshPreview();
-  }, 'json');
-}
 function umRestore() {
   var f = umForm();
   f.ENABLED.value = 'no';
@@ -264,7 +186,8 @@ function umRestore() {
 
 $(function(){
   umShowFields();
-  $(umForm()).on('input change', 'input[type=text], input[type=range], select[name=MOTION]', umQueuePreview);
+  $(umForm()).on('change', 'input[type=color]', function(){ umHex(this); });
+  $(umForm()).on('input change', 'input[type=text], select[name=MOTION]', umQueuePreview);
   $(window).on('resize', umQueuePreview);
   umRefreshPreview();
 });
