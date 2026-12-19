@@ -45,7 +45,7 @@ function um_login_file(): string   { return um_path('/usr/local/emhttp/webGui/in
 function um_stock_file(): string   { return um_path('/usr/local/emhttp/webGui/include/.login.unraid-matrix-stock.php'); }
 function um_legacy_backup(): string { return um_path('/usr/local/emhttp/webGui/include/.login_backup.php'); } // old install.sh
 function um_rendered_dir(): string { return um_plugin_dir() . '/rendered'; }  // RAM: rebuilt at each apply
-function um_last_file(): string    { return um_path('/tmp/' . UM_NAME . '.last'); }
+function um_last_file(): string    { return um_plugin_dir() . '/.last'; }
 
 // ---------- settings ----------
 
@@ -287,7 +287,16 @@ function um_apply(array $c): array {
 }
 
 function um_remember(array $result): void {
-    @file_put_contents(um_last_file(), ($result[0] ? 'ok' : 'error') . '|' . date('Y-m-d H:i') . '|' . $result[1]);
+    // Keep status in the root-owned plugin directory, never a shared /tmp path.
+    $file = um_last_file();
+    $tmp = @tempnam(dirname($file), '.last-');
+    if ($tmp === false) return;
+    try {
+        $status = ($result[0] ? 'ok' : 'error') . '|' . date('Y-m-d H:i') . '|' . $result[1];
+        if (@file_put_contents($tmp, $status) === strlen($status)) @rename($tmp, $file);
+    } finally {
+        if (is_file($tmp)) @unlink($tmp);
+    }
 }
 
 function um_last(): ?array {
